@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冬休みクエスト 自分育成ノート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 設計メモ：昼は方眼ノート、夜はRPGのステータス画面。二重線のウィンドウ枠が全体の型。
+   上にレベルと日付、その下に分野タブ。各分野は「記録 → 成長 → 分析 → 専門メモ」の順。 */
+:root{
+  --paper:#eef2f9; --grid:#d5deed; --panel:#ffffff; --ink:#1b2450; --sub:#586289;
+  --soft:#e6ebf6; --accent:#d43d28;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300; --s7:#6250d6;
+  --q1:#cde2fb; --q2:#86b6ef; --q3:#3987e5; --q4:#184f95; --q4t:#ffffff;
+  --bark:#7a5a3c; --soil:#b9a58c;
+  --f-display:"DotGothic16","Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",monospace;
+  --f-body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0c0e17; --grid:#151929; --panel:#1a1a19; --ink:#f0efec; --sub:#b4b6c4;
+    --soft:#2a2c36; --accent:#ff7a63;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#008300; --s7:#9085e9;
+    --q1:#0d366b; --q2:#1c5cab; --q3:#3987e5; --q4:#9ec5f4; --q4t:#0b0b0b;
+    --bark:#a98564; --soil:#5a4c3c;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0c0e17; --grid:#151929; --panel:#1a1a19; --ink:#f0efec; --sub:#b4b6c4;
+  --soft:#2a2c36; --accent:#ff7a63;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#008300; --s7:#9085e9;
+  --q1:#0d366b; --q2:#1c5cab; --q3:#3987e5; --q4:#9ec5f4; --q4t:#0b0b0b;
+  --bark:#a98564; --soil:#5a4c3c;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:20px 20px;
+  color:var(--ink); font-family:var(--f-body); font-size:15px; line-height:1.6;
+  padding:16px 16px 110px;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance;letter-spacing:.04em}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px}
+.top h1{font-size:26px}
+.top h1 small{font-size:13px;color:var(--sub);margin-left:10px;letter-spacing:.1em}
+.save{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px}
+.save i{width:8px;height:8px;background:var(--s3);display:inline-block}
+.save.warn i{background:var(--accent)}
+#syncst:empty{display:none}
+#syncst.warn{color:var(--accent)}
+.win{
+  background:var(--panel); border:2px solid var(--ink); border-radius:6px;
+  box-shadow:inset 0 0 0 2px var(--panel), inset 0 0 0 3px var(--ink);
+  padding:16px; min-width:0;
+}
+.win > h2{font-size:17px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+.win > h2 span{font-family:var(--f-body);font-size:12px;color:var(--sub);letter-spacing:0}
+.num{font-family:var(--f-display);font-variant-numeric:tabular-nums}
+/* ステータス帯 */
+.status{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 18px;align-items:center}
+@media (max-width:700px){.status{grid-template-columns:auto minmax(0,1fr)}.status .daynav{grid-column:1/-1}}
+.lv{font-family:var(--f-display);font-size:40px;line-height:1;white-space:nowrap}
+.lv small{font-size:15px;margin-right:4px}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.who input{flex:1;min-width:90px;max-width:220px;border:0;border-bottom:2px dotted var(--sub);background:transparent;font-family:var(--f-display);font-size:17px;padding:0}
+.title{font-family:var(--f-display);font-size:14px;border:2px solid var(--accent);color:var(--accent);padding:0 9px;border-radius:3px;transform:rotate(-3deg)}
+.bar{height:11px;background:var(--soft);border:1px solid var(--ink);position:relative;min-width:40px}
+.bar b{position:absolute;inset:0 auto 0 0;background:var(--k,var(--ink));transition:width .5s;max-width:100%}
+.barcap{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--sub)}
+.daynav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.daynav strong{font-family:var(--f-display);font-weight:400;font-size:16px;white-space:nowrap}
+/* タブ */
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font-family:var(--f-display);font-size:15px;background:var(--panel);border:2px solid var(--ink);border-radius:6px;padding:5px 12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--panel)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{background:var(--panel);border:2px solid var(--ink);border-radius:5px;padding:6px 12px;cursor:pointer;line-height:1.3}
+.btn:hover{background:var(--soft)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.go{background:var(--ink);color:var(--panel);font-family:var(--f-display)}
+.btn.go:hover{opacity:.85;background:var(--ink)}
+.btn.sm{padding:3px 9px;font-size:13px}
+.btn.red{border-color:var(--accent);color:var(--accent)}
+.k-study{--k:var(--s1)} .k-body{--k:var(--s2)} .k-food{--k:var(--s3)} .k-life{--k:var(--s4)} .k-sleep{--k:var(--s5)} .k-quest{--k:var(--s6)}
+.c1{--k:var(--s1)} .c2{--k:var(--s2)} .c3{--k:var(--s3)} .c4{--k:var(--s4)} .c5{--k:var(--s5)} .c6{--k:var(--s6)} .c7{--k:var(--s7)}
+.dot{width:10px;height:10px;display:inline-block;flex:none;background:var(--k);border-radius:2px}
+#view{display:flex;flex-direction:column;gap:14px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+@media (max-width:820px){.g2{grid-template-columns:minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+/* ホーム */
+#tree{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.area{background:var(--soft);border-left:5px solid var(--k);border-radius:4px;padding:9px 11px;display:flex;flex-direction:column;gap:4px;cursor:pointer;text-align:left;border-top:0;border-right:0;border-bottom:0;width:100%}
+.area:hover{filter:brightness(.97)}
+.area .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.area .h b{font-family:var(--f-display);font-weight:400;font-size:16px}
+.area p{margin:0;font-size:12px;color:var(--sub)}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.mini div{background:var(--soft);padding:8px 4px;border-radius:4px}
+.mini b{display:block;font-family:var(--f-display);font-size:22px;font-weight:400;line-height:1.2}
+.mini span{font-size:11px;color:var(--sub)}
+.quests{display:flex;flex-direction:column;gap:6px;list-style:none;margin:0;padding:0}
+.quests li{display:flex;align-items:center;gap:10px;padding:6px 8px;background:var(--soft);border-radius:4px}
+.quests .mk{font-family:var(--f-display);width:22px;height:22px;border:2px solid var(--sub);border-radius:50%;display:grid;place-items:center;font-size:13px;flex:none;color:transparent}
+.quests li.done .mk{border-color:var(--accent);color:var(--accent)}
+.quests li.done .qt{text-decoration:line-through;color:var(--sub)}
+.quests .xp{margin-left:auto;font-family:var(--f-display);font-size:13px;color:var(--sub);white-space:nowrap}
+/* フォーム */
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row + .row{margin-top:8px}
+.fl{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--sub)}
+.fl > *:last-child{font-size:15px;color:var(--ink)}
+select,input[type=number],input[type=time],textarea{background:var(--panel);border:2px solid var(--ink);border-radius:5px;padding:5px 8px;min-height:36px;max-width:100%}
+input[type=number]{width:78px}
+textarea{width:100%;min-height:64px;resize:vertical}
+.chip{background:var(--panel);border:2px solid var(--ink);border-radius:999px;padding:3px 12px;cursor:pointer;min-height:32px;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.items{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:10px 0 0;padding:0}
+.items li{display:flex;align-items:center;gap:6px;background:var(--soft);border-left:4px solid var(--k,var(--ink));padding:2px 4px 2px 8px;font-size:13px}
+.items button{border:0;background:transparent;cursor:pointer;color:var(--sub);font-size:15px;padding:2px 6px}
+.hint{font-size:12px;color:var(--sub);margin:0}
+.lead{font-size:13px;margin:0 0 8px}
+h3.h{font-size:14px;margin:12px 0 6px;color:var(--sub)}
+/* 表 */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--soft);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:7.5em}
+th{font-weight:500;color:var(--sub)}
+td .bar{min-width:70px}
+tr.sep td{font-family:var(--f-display);padding-top:10px;border-bottom:2px solid var(--ink)}
+.pill{font-size:11px;border:1px solid var(--sub);border-radius:999px;padding:0 7px;color:var(--sub);white-space:nowrap}
+.pill.hot{border-color:var(--accent);color:var(--accent)}
+/* グラフ */
+.chart{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;align-items:end;height:180px;border-bottom:2px solid var(--ink);padding-top:18px}
+.chart .c{display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0}
+.chart .st{display:flex;flex-direction:column-reverse;gap:2px}
+.chart .seg{background:var(--k);min-height:2px}
+.chart .st .seg:last-child{border-radius:4px 4px 0 0}
+.chart .v{font-family:var(--f-display);font-size:11px;text-align:center;margin-bottom:3px;white-space:nowrap;overflow:hidden}
+.xl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;text-align:center;font-size:11px;color:var(--sub);margin-top:4px}
+.xl .now{color:var(--ink);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin-top:8px}
+.legend span{display:flex;align-items:center;gap:5px}
+svg.ch{width:100%;height:auto;display:block}
+svg.ch text{font-family:var(--f-body);fill:var(--ink);font-size:11px}
+svg.ch .mut{fill:var(--sub)}
+.share{display:flex;height:16px;gap:2px;margin:6px 0}
+.share i{background:var(--k);min-width:2px}
+.heat td{text-align:center;padding:0;border:2px solid var(--panel)}
+.heat td.h0{background:var(--soft);color:var(--sub)} .heat td.h1{background:var(--q1)} .heat td.h2{background:var(--q2)} .heat td.h3{background:var(--q3)}
+.heat td span{display:block;padding:5px 0;font-family:var(--f-display)}
+.heat th{font-size:12px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.kpi div{background:var(--soft);border-radius:4px;padding:8px 10px}
+.kpi b{display:block;font-family:var(--f-display);font-weight:400;font-size:20px;line-height:1.3}
+.kpi span{font-size:11px;color:var(--sub);display:block}
+.kpi em{font-style:normal;font-size:11px;display:block}
+.tips{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.note{font-size:12px;color:var(--sub);border-top:2px dotted var(--sub);margin:12px 0 0;padding-top:8px}
+.meal{border-top:2px dotted var(--sub);padding-top:10px;margin-top:10px}
+.meal:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.meal h3{font-size:14px;margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.goal{display:flex;flex-direction:column;gap:5px;padding:10px 0;border-bottom:2px dotted var(--sub)}
+.goal:last-child{border-bottom:0}
+.goal .gh{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.stamp{font-family:var(--f-display);border:2px solid var(--accent);color:var(--accent);border-radius:50%;width:44px;height:44px;display:grid;place-items:center;font-size:12px;transform:rotate(-10deg);flex:none}
+.goal .bar b{background:var(--accent)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bd{border:2px dashed var(--sub);border-radius:6px;padding:9px;color:var(--sub);display:flex;flex-direction:column;gap:2px;min-height:72px}
+.bd b{font-family:var(--f-display);font-weight:400;font-size:15px}
+.bd span{font-size:12px}
+.bd.on{border:2px solid var(--accent);color:var(--ink)}
+.bd.on b{color:var(--accent)}
+#msg{position:fixed;left:50%;bottom:16px;transform:translate(-50%,160%);width:min(560px,calc(100% - 32px));
+  background:var(--panel);border:2px solid var(--ink);border-radius:6px;box-shadow:inset 0 0 0 2px var(--panel),inset 0 0 0 3px var(--ink),0 6px 0 rgba(0,0,0,.18);
+  padding:14px 18px;font-family:var(--f-display);font-size:16px;transition:transform .25s;z-index:5;white-space:pre-line;visibility:hidden}
+#msg.show{transform:translate(-50%,0);visibility:visible}
+#msg.up{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--panel),inset 0 0 0 3px var(--accent),0 6px 0 rgba(0,0,0,.18)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .wd{text-align:center;font-size:11px;color:var(--sub)}
+.cal button{background:var(--soft);border:2px solid transparent;border-radius:4px;padding:3px 2px;cursor:pointer;min-height:54px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;line-height:1.25}
+.cal button.on{background:var(--panel);border-color:var(--ink)}
+.cal button.cur{border-color:var(--accent)}
+.cal button.pr{border:2px dashed var(--sub);background:transparent}
+.cal button.pr.on{background:var(--panel);border-style:dashed;border-color:var(--ink)}
+.cal button.pr.cur{border-color:var(--accent)}
+.cal .sep{grid-column:1/-1;font-size:12px;color:var(--sub);border-top:2px dotted var(--sub);padding-top:4px;margin-top:4px}
+.cal button:disabled{opacity:.45;cursor:default}
+.cal .mk{font-family:var(--f-display);font-size:11px;color:var(--accent);min-height:14px}
+.cal .x{font-size:10px;color:var(--sub)}
+.who select{min-height:30px;padding:1px 6px;font-size:14px}
+.who input.no{flex:0 0 58px;min-width:58px;text-align:center}
+a.btn{text-decoration:none;display:inline-block}
+.mis{display:flex;flex-direction:column;gap:4px;padding:9px 0;border-bottom:2px dotted var(--sub)}
+.mis:last-child{border-bottom:0}
+.mis .gh{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.mis .bar b{background:var(--accent)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>冬休みクエスト<small>自分育成ノート</small></h1>
+    <div class="row" style="gap:6px 12px"><div class="row" id="modesw" role="group" aria-label="記録のしかた" style="gap:4px"><span class="hint">記録のしかた</span><button class="chip" data-mode="easy" aria-pressed="true">かんたん</button><button class="chip" data-mode="full" aria-pressed="false">くわしく</button></div><div class="save" id="save"><i></i><span>よみこみ中…</span></div><div class="save" id="syncst" aria-live="polite"></div></div>
+  </header>
+  <section class="win status" aria-label="ステータス">
+    <div class="lv"><small>Lv</small><span id="lv">1</span></div>
+    <div>
+      <div class="who"><select id="pgrade" aria-label="学年"><option value="0">学年をえらぶ</option><option value="1">中学1年</option><option value="2">中学2年</option><option value="3">中学3年</option></select><input id="pcls" class="no" maxlength="2" placeholder="組" autocomplete="off" aria-label="組" style="flex:0 0 44px;min-width:44px"><input id="pno" class="no" maxlength="3" inputmode="numeric" placeholder="番号" autocomplete="off" aria-label="出席番号"><input id="pname" maxlength="12" placeholder="なまえを入れる" autocomplete="off" aria-label="なまえ"><span class="title" id="ttl">たね</span></div>
+      <div class="bar" role="progressbar" aria-label="次のレベルまで" id="xpbar" style="margin-top:6px"><b></b></div>
+      <div class="barcap"><span id="xpnow"></span><span id="xpnext"></span></div>
+    </div>
+    <div class="daynav">
+      <button class="btn" id="dprev" aria-label="前の日">◀</button>
+      <strong id="dlabel"></strong>
+      <button class="btn" id="dnext" aria-label="次の日">▶</button>
+    </div>
+  </section>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <main id="view"></main>
+</div>
+<div id="msg" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ================= 定義 ================= */
+const AREAS={study:"学力",body:"体力",food:"栄養",life:"生活",sleep:"回復"};
+/* 冬休みの期間 */
+const WIN={from:"2026-12-25",to:"2027-01-12"};
+/* 練習期間：記録・レベルアップ・きょうのクエストはできる。冬休みクエストと目標は WIN.from から数える */
+const PRAC={from:"2026-12-02",to:"2026-12-24"};
+const isPrac=k=>k>=PRAC.from&&k<=PRAC.to;
+/* 目標の期間：冬休み全体／年内／年明け。bonus=やさしい・ふつう・チャレンジの達成EXP（日数に合わせて小さくしている） */
+const GPER={all:["冬休み全体",WIN.from,WIN.to,[100,150,200]],y1:["年内",WIN.from,"2026-12-31",[60,90,120]],y2:["年明け","2027-01-01",WIN.to,[80,120,160]]};
+const GLV=["","やさしい","ふつう","チャレンジ"];
+const TABS=[["rec","きょうの記録"],["winter","冬休み"],["home","成長グラフ"],["goal","目標・バッジ"],["study","学習"],["body","運動"],["food","食事"],["sleep","睡眠"],["life","生活"]];
+const MAINT=4;
+/* 19日間でコツコツ続けた人がLv15前後（大樹）に届く設定 */
+const TITLES=[[1,"たね"],[2,"芽"],[4,"ふたば"],[6,"苗木"],[9,"若木"],[12,"成木"],[15,"大樹"],[18,"巨樹"],[21,"世界樹"]];
+
+/* 学習：中学校の教科と領域 */
+const SUBJ=[
+ {id:"ja",n:"国語",c:1,u:["漢字・語句","文法","説明文・論説文","小説・随筆","古典（古文・漢文）","作文・表現"]},
+ {id:"ma",n:"数学",c:2,u:["数と式（計算）","方程式","図形","関数","データの活用・確率"]},
+ {id:"en",n:"英語",c:3,u:["単語・熟語","文法","読む（長文）","聞く（リスニング）","書く（英作文）","話す（音読・会話）"]},
+ {id:"sc",n:"理科",c:4,u:["物理（光・音・力・電気）","化学（物質・化学変化）","生物（植物・動物・人体）","地学（大地・天気・宇宙）"]},
+ {id:"so",n:"社会",c:5,u:["地理","歴史","公民","資料の読み取り"]},
+ {id:"ar",n:"実技4教科",c:6,u:["音楽","美術","保健体育","技術・家庭"]},
+ {id:"ot",n:"その他",c:7,u:["検定（英検・漢検・数検）","総合・探究","自主学習"]}
+];
+const SMAP={};SUBJ.forEach(s=>SMAP[s.id]=s);
+/* 学年べつの単元（現行の学習指導要領の配当にそった一般的な並び）。学年を選ばないときは上の共通の単元を使う */
+const SKILL_EN=["読む（長文）","聞く（リスニング）","書く（英作文）","話す（音読・会話）"];
+const GU={
+ 1:{ja:["漢字・語句","文法（言葉の単位・文の成分・品詞）","説明文","小説・随筆","詩","古典（竹取物語・故事成語）","作文・表現"],
+    ma:["正の数・負の数","文字と式","方程式","比例と反比例","平面図形","空間図形","データの活用"],
+    en:["単語・熟語","be動詞・一般動詞","疑問詞・命令文・can","三人称単数・現在進行形","過去形"].concat(SKILL_EN),
+    sc:["生物（植物・動物の分類）","化学（身のまわりの物質・水溶液・状態変化）","物理（光・音・力）","地学（火山・地震・地層）"],
+    so:["地理（世界の姿・日本の姿）","地理（世界各地の生活・世界の諸地域）","歴史（古代まで）","歴史（中世）","資料の読み取り"]},
+ 2:{ja:["漢字・語句","文法（用言の活用・付属語）","説明文・論説文","小説・随筆","短歌・詩","古典（枕草子・平家物語・徒然草・漢詩）","作文・表現","1年の復習"],
+    ma:["式の計算","連立方程式","一次関数","平行と合同","三角形と四角形","確率","データの分布（箱ひげ図）","1年の復習"],
+    en:["単語・熟語","未来（will・be going to）","助動詞（must・have to・should）","不定詞・動名詞","接続詞（when・if・that・because）","比較","受け身"].concat(SKILL_EN,["1年の復習"]),
+    sc:["化学（化学変化と原子・分子）","生物（細胞・からだのつくりとはたらき）","物理（電流・磁界）","地学（気象・天気の変化）","1年の復習"],
+    so:["地理（日本の地域的特色）","地理（日本の諸地域）","歴史（近世）","歴史（近代：開国〜明治）","資料の読み取り","1年の復習"]},
+ 3:{ja:["漢字・語句","文法（助詞・助動詞・敬語）","論説文・評論","小説・随筆","俳句・和歌","古典（おくのほそ道・和歌集・論語）","作文・小論文","1・2年の復習"],
+    ma:["式の展開と因数分解","平方根","二次方程式","関数 y=ax²","相似な図形","円（円周角）","三平方の定理","標本調査","1・2年の復習"],
+    en:["単語・熟語","現在完了・現在完了進行形","不定詞の発展（It is … to など）","分詞・後置修飾","関係代名詞","間接疑問文","仮定法"].concat(SKILL_EN,["1・2年の復習"]),
+    sc:["化学（イオン・酸とアルカリ・電池）","生物（生殖・遺伝・進化）","物理（力と運動・仕事とエネルギー）","地学（地球と宇宙）","自然と人間・科学技術","1・2年の復習"],
+    so:["歴史（二度の世界大戦）","歴史（現代）","公民（現代社会・憲法と人権）","公民（政治）","公民（経済）","公民（国際社会）","資料の読み取り","地理・歴史の復習"],
+    ot:["入試対策（過去問・総復習）","検定（英検・漢検・数検）","総合・探究","自主学習"]}
+};
+const ulist=(sid,g)=>(g&&GU[g]&&GU[g][sid])||SMAP[sid].u;
+const uname=(sid,g,u)=>(u<0?"単元なし":ulist(sid,g)[u]||"その他")+(g&&g!==S.grade?"（中"+g+"）":"");
+const GRADE=["学年をえらぶ","中学1年","中学2年","中学3年"];
+/* 学習方法：思い出す練習（想起練習）と直しは定着しやすいので倍率を高くしている */
+const METHOD=[["solve","問題を解く",1.2],["recall","暗記・思い出す練習",1.2],["fix","まちがい直し",1.3],["hw","宿題・課題",1.1],["read","読む・ノートまとめ",1.0],["prep","予習",1.0]];
+const MMAP={};METHOD.forEach(m=>MMAP[m[0]]=m);
+const UND=["","まだあやしい","だいたいできる","人に説明できる"];
+
+/* 運動：筋肉の部位 */
+const MUS=[["chest","胸","大胸筋"],["back","背中","広背筋・僧帽筋"],["sho","肩","三角筋"],["bi","力こぶ","上腕二頭筋"],["tri","二の腕","上腕三頭筋"],["fore","前腕","前腕筋群"],
+ ["abs","腹・体幹","腹直筋・腹斜筋"],["low","腰","脊柱起立筋"],["glu","おしり","大臀筋"],["quad","太もも前","大腿四頭筋"],["ham","太もも裏","ハムストリングス"],["calf","ふくらはぎ","下腿三頭筋"]];
+const MUSN={};MUS.forEach(m=>MUSN[m[0]]=m);
+/* 種目：t r=回数 s=秒、p=主に使う筋肉、s2=補助で使う筋肉、pw=瞬発系、g=動きの分類 */
+const EX=[
+ {id:"pu",n:"腕立て伏せ",t:"r",p:["chest"],s:["tri","sho"],g:"押す"},
+ {id:"kpu",n:"ひざつき腕立て伏せ",t:"r",p:["chest"],s:["tri","sho"],g:"押す"},
+ {id:"npu",n:"ナロープッシュアップ",t:"r",p:["tri"],s:["chest","sho"],g:"押す"},
+ {id:"ppu",n:"パイクプッシュアップ",t:"r",p:["sho"],s:["tri"],g:"押す"},
+ {id:"dip",n:"リバースディップス（いす）",t:"r",p:["tri"],s:["sho","chest"],g:"押す"},
+ {id:"lat",n:"サイドレイズ（軽いおもり）",t:"r",p:["sho"],s:[],g:"押す"},
+ {id:"chin",n:"懸垂",t:"r",p:["back","bi"],s:["fore"],g:"引く"},
+ {id:"row",n:"斜め懸垂",t:"r",p:["back"],s:["bi","fore"],g:"引く"},
+ {id:"trow",n:"チューブローイング",t:"r",p:["back"],s:["bi"],g:"引く"},
+ {id:"towel",n:"タオルローイング（タオルを引き合う）",t:"r",p:["back"],s:["bi","fore"],g:"引く"},
+ {id:"curl",n:"アームカール（軽いおもり）",t:"r",p:["bi"],s:["fore"],g:"引く"},
+ {id:"grip",n:"ハンドグリップ",t:"r",p:["fore"],s:[],g:"引く"},
+ {id:"sq",n:"スクワット",t:"r",p:["quad","glu"],s:["ham"],g:"脚"},
+ {id:"lunge",n:"ランジ",t:"r",p:["quad","glu"],s:["ham"],g:"脚"},
+ {id:"bsq",n:"ブルガリアンスクワット",t:"r",p:["quad","glu"],s:["ham"],g:"脚"},
+ {id:"hip",n:"ヒップリフト",t:"r",p:["glu","ham"],s:["low"],g:"脚"},
+ {id:"wsit",n:"空気いす（壁スクワット）",t:"s",p:["quad"],s:["glu"],g:"脚"},
+ {id:"calf",n:"カーフレイズ",t:"r",p:["calf"],s:[],g:"脚"},
+ {id:"jsq",n:"ジャンプスクワット",t:"r",p:["quad","glu"],s:["calf"],g:"脚",pw:1},
+ {id:"crunch",n:"クランチ",t:"r",p:["abs"],s:[],g:"体幹"},
+ {id:"lraise",n:"レッグレイズ",t:"r",p:["abs"],s:[],g:"体幹"},
+ {id:"plank",n:"プランク",t:"s",p:["abs"],s:["sho","low"],g:"体幹"},
+ {id:"splank",n:"サイドプランク",t:"s",p:["abs"],s:[],g:"体幹"},
+ {id:"bext",n:"バックエクステンション",t:"r",p:["low"],s:["glu","ham"],g:"体幹"},
+ {id:"mclimb",n:"マウンテンクライマー",t:"r",p:["abs"],s:["sho","quad"],g:"全身"},
+ {id:"burpee",n:"バーピー",t:"r",p:["quad","chest"],s:["abs","sho"],g:"全身",pw:1}
+];
+const EXMAP={};EX.forEach(e=>EXMAP[e.id]=e);
+/* 体力の6要素（保健体育の体力要素に対応） */
+const EL=[["st","筋力"],["pw","瞬発力"],["me","筋持久力"],["en","全身持久力"],["co","調整力"],["fx","柔軟性"]];
+/* 有酸素・スポーツ・柔軟：el=体力要素への配分、soft=強度を選ばない軽い運動 */
+/* 冬の運動：g=分類。old は前の版の種目で、記録の表示用に残す（選択肢には出さない） */
+const AG=["家でできる運動","冬のスポーツ","室内スポーツ","柔軟"];
+const ACT=[
+ {id:"step",n:"踏み台昇降",g:0,el:{en:.8,me:.2}},
+ {id:"march",n:"その場足踏み・もも上げ",g:0,el:{en:.7,co:.3}},
+ {id:"stairs",n:"階段ののぼりおり",g:0,el:{en:.6,me:.2,pw:.2}},
+ {id:"circuit",n:"サーキット（筋トレと有酸素をくり返す）",g:0,el:{en:.5,me:.3,pw:.2}},
+ {id:"dance",n:"ダンス・エアロビ（動画など）",g:0,el:{en:.5,co:.4,fx:.1}},
+ {id:"radio",n:"ラジオ体操",g:0,el:{co:.4,fx:.4,en:.2}},
+ {id:"rope",n:"なわとび",g:0,el:{en:.5,co:.3,pw:.2}},
+ {id:"swing",n:"素振り・フットワーク",g:0,el:{co:.5,pw:.3,me:.2}},
+ {id:"ski",n:"スキー",g:1,el:{co:.4,me:.3,en:.3}},
+ {id:"xc",n:"クロスカントリースキー",g:1,el:{en:.7,me:.3}},
+ {id:"board",n:"スノーボード",g:1,el:{co:.6,me:.2,pw:.2}},
+ {id:"skate",n:"スケート",g:1,el:{co:.5,me:.3,en:.2}},
+ {id:"snowplay",n:"雪遊び・そり・かまくらづくり",g:1,el:{co:.4,me:.3,en:.3}},
+ {id:"snow",n:"雪かき",g:1,el:{me:.5,en:.5}},
+ {id:"walk",n:"ウォーキング（雪道をふくむ）",g:1,el:{en:.7,co:.3}},
+ {id:"bad",n:"バドミントン",g:2,el:{co:.4,en:.3,pw:.3}},
+ {id:"net",n:"卓球・バレーボール",g:2,el:{co:.5,pw:.25,en:.25}},
+ {id:"ball",n:"バスケ・ハンドボール・フットサル",g:2,el:{en:.4,co:.4,pw:.2}},
+ {id:"swim",n:"水泳（屋内プール）",g:2,el:{en:.7,me:.3}},
+ {id:"budo",n:"武道・ダンス・体操",g:2,el:{co:.4,fx:.2,me:.2,pw:.2}},
+ {id:"climb",n:"ボルダリング",g:2,el:{st:.4,co:.4,me:.2}},
+ {id:"agi",n:"ラダー・アジリティ",g:2,el:{co:.8,pw:.2}},
+ {id:"muscle",n:"筋トレ（自分の体重で）",g:0,el:{st:.5,me:.5}},
+ {id:"other",n:"その他の運動",g:2,el:{en:.4,co:.4,pw:.2}},
+ {id:"str",n:"ストレッチ",g:3,el:{fx:1},soft:1},
+ {id:"yoga",n:"ヨガ・バランス",g:3,el:{fx:.6,co:.4},soft:1},
+ {id:"run",n:"ランニング",old:1,el:{en:1}},
+ {id:"bike",n:"自転車",old:1,el:{en:.8,me:.2}},
+ {id:"sprint",n:"ダッシュ・インターバル走",old:1,el:{pw:.5,en:.3,co:.2}},
+ {id:"base",n:"野球・ソフトボール",old:1,el:{co:.5,pw:.4,en:.1}}
+];
+const ACTMAP={};ACT.forEach(a=>ACTMAP[a.id]=a);
+const INT=[["軽い","会話が楽にできる",1.5],["中くらい","息がはずむ",2],["高い","息が切れて話せない",2.5]];
+/* 新体力テストの記録：dir 1=大きいほど良い -1=小さいほど良い */
+const TESTS=[["grip","握力","kg",1],["situp","上体起こし","回",1],["flex","長座体前屈","cm",1],["side","反復横とび","点",1],["shuttle","20mシャトルラン","回",1],["run50","50m走","秒",-1],["jump","立ち幅とび","cm",1],["throw","ハンドボール投げ","m",1],["long","持久走","秒",-1]];
+const TMAP={};TESTS.forEach(t=>TMAP[t[0]]=t);
+
+/* 食事：6つの基礎食品群（家庭科） */
+const FG=[[1,"1群","魚・肉・卵・大豆","たんぱく質"],[2,"2群","牛乳・乳製品・小魚・海そう","カルシウム"],[3,"3群","緑黄色野菜","カロテン"],[4,"4群","その他の野菜・果物","ビタミンC"],[5,"5群","米・パン・めん・いも","炭水化物"],[6,"6群","油脂","脂質"]];
+const MEALS=[["b","朝食"],["l","昼食"],["d","夕食"]];
+const NUT=[["pro","体をつくる","たんぱく質"],["ca","骨をつくる","カルシウム"],["vit","調子を整える","ビタミン"],["ene","エネルギー","炭水化物・脂質"],["wat","水分","水・お茶"]];
+
+/* 生活 */
+const LIFE=[
+ {id:"help",n:"お手伝い",g:"self"},{id:"prep",n:"明日の準備",g:"self"},{id:"tidy",n:"整理整頓",g:"self"},{id:"wake",n:"自分で起きた",g:"self"},
+ {id:"greet",n:"自分からあいさつ",g:"heart"},{id:"thanks",n:"ありがとうを伝えた",g:"heart"},{id:"kind",n:"人の役に立った",g:"heart"},
+ {id:"screen",n:"スマホ・ゲームの時間を守った",g:"digi"},{id:"focus",n:"勉強中・食事中はスマホを見なかった",g:"digi"},
+ {id:"news",n:"ニュースを見た・読んだ",g:"cult"}
+];
+const LIFEMAP={};LIFE.forEach(x=>LIFEMAP[x.id]=x);
+const LG=[["self","自立","身の回りのことを自分でする"],["heart","心・つながり","人との関わりと自分の気持ち"],["digi","デジタル","スマホやゲームとのつきあい方"],["cult","教養","読書とニュース"]];
+const MOOD=["","つらい","いまいち","ふつう","よい","最高"];
+
+/* 冬休みクエスト：f(1日の集計,1日の記録)を期間内で合計。m=自分でチェックするもの */
+const WQ=[
+ {id:"early",n:"早起きチャレンジ",d:"7時までに起きた日を8日",t:8,u:"日",f:(f,d)=>d.sl&&tmin(d.sl.w)<=420?1:0},
+ {id:"sleep",n:"しっかり睡眠",d:"8時間以上ねた日を10日",t:10,u:"日",f:f=>f.sl>=8?1:0},
+ {id:"study",n:"学習チャレンジ",d:"",t:900,tg:[900,900,1080,1800],u:"分",f:f=>f.sMin},
+ {id:"five",n:"5教科コンプリート",d:"国語・数学・英語・理科・社会をすべて学習",t:5,u:"教科"},
+ {id:"move",n:"冬でも動く",d:"息がはずむ運動を30分以上した日を10日",t:10,u:"日",f:f=>f.mvpa>=30?1:0},
+ {id:"food",n:"バランス食15回",d:"主食・主菜・野菜がそろった食事を15回",t:15,u:"回",f:f=>f.bal},
+ {id:"help",n:"家の一員",d:"お手伝いをした日を10日",t:10,u:"日",f:(f,d)=>(d.l||[]).includes("help")?1:0},
+ {id:"read",n:"冬の読書",d:"読書を合計150分",t:150,u:"分",f:f=>f.read},
+ {id:"rec",n:"毎日記録",d:"記録した日を15日",t:15,u:"日",f:f=>f.any},
+ {id:"hw",n:"課題コンプリート",d:"冬休みの課題をすべて終わらせた",m:1},
+ {id:"clean",n:"大そうじ",d:"自分の部屋や家の大そうじをした",m:1},
+ {id:"greet",n:"新年のあいさつ",d:"年賀状や新年のあいさつを伝えた",m:1},
+ {id:"culture",n:"日本の正月",d:"書き初め・初詣・おせちなど、正月の行事を体験した",m:1},
+ {id:"vow",n:"新年の目標",d:"新しい年の目標を書いた"}
+];
+const EVT=["家族と過ごした","友だちと会った","出かけた","部活動・習い事","正月・伝統行事","うれしいことがあった","くやしいことがあった","体調をくずした"];
+/* クエスト：判定は1日の集計（f）で行う */
+const QA=[["学習を30分以上",f=>f.sMin>=30],["2教科以上を学習",f=>f.nsub>=2],["解く・直す学習を20分以上",f=>f.solve>=20],["学習を60分以上",f=>f.sMin>=60]];
+const QB=[["息がはずむ運動を30分以上",f=>f.mvpa>=30],["筋トレを6セット以上",f=>f.sets>=6],["ストレッチを5分以上",f=>f.str>=5],["8時間以上ねる",f=>f.sl>=8]];
+const QC=[["バランスのよい食事を2回",f=>f.bal>=2],["6つの食品群をすべてとる",f=>f.g6>0],["水分をコップ6杯以上",f=>f.water>=6],["生活チェックを3つ",f=>f.life>=3],["読書を10分以上",f=>f.read>=10]];
+const GKIND={
+ sMin:["学習時間","分",f=>f.sMin,null,"学習"],
+ s_ja:["国語の学習","分",f=>f.sub.ja||0,[120,240,360],"学習"],s_ma:["数学の学習","分",f=>f.sub.ma||0,[120,240,360],"学習"],s_en:["英語の学習","分",f=>f.sub.en||0,[120,240,360],"学習"],s_sc:["理科の学習","分",f=>f.sub.sc||0,[120,240,360],"学習"],s_so:["社会の学習","分",f=>f.sub.so||0,[120,240,360],"学習"],
+ mvpa:["息がはずむ運動","分",f=>f.mvpa,[300,450,600],"運動"],sets:["筋トレ","セット",f=>f.sets,[30,60,90],"運動"],str:["ストレッチ","分",f=>f.str,[60,120,180],"運動"],
+ bal:["バランスのよい食事","回",f=>f.bal,[15,25,35],"食事"],g6:["6群そろった日","日",f=>f.g6,[3,6,9],"食事"],
+ sl8:["8時間以上ねた日","日",f=>f.sl>=8?1:0,[8,11,14],"睡眠"],
+ read:["読書","分",f=>f.read,[120,240,360],"生活"],rec:["記録した日","日",f=>f.any?1:0,[10,14,17],"生活"]
+};
+/* 学習時間は学年で変える（冬休み全体。ふつう＝冬休みクエストの学習チャレンジと同じ） */
+const STUDY_B={0:[600,900,1200],1:[600,900,1200],2:[720,1080,1440],3:[1200,1800,2400]};
+function goalTarget(k,lv,p){const P=GPER[p],days=diffD(P[2],P[1])+1,base=(k==="sMin"?STUDY_B[S.grade||0]:GKIND[k][3])[lv-1],v=base*days/WDAYS,u=GKIND[k][1];
+  if(u==="日")return Math.max(1,Math.min(days,Math.round(v)));
+  if(u==="分"){const st=v>=90?30:10;return Math.max(10,Math.round(v/st)*st)}
+  return Math.max(1,Math.round(v))}
+
+/* ================= 日付 ================= */
+const pad=n=>String(n).padStart(2,"0");
+const fmt=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=k=>{const a=k.split("-").map(Number);return new Date(a[0],a[1]-1,a[2])};
+const addD=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return fmt(d)};
+const today=()=>fmt(new Date());
+const diffD=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
+const WD="日月火水木金土";
+const label=k=>{const d=parse(k);return (d.getMonth()+1)+"月"+d.getDate()+"日（"+WD[d.getDay()]+"）"};
+const short=k=>{const d=parse(k);return (d.getMonth()+1)+"/"+d.getDate()};
+const weekStart=k=>addD(k,-((parse(k).getDay()+6)%7));
+function periodOf(k,p){ if(p==="month"){const s=k.slice(0,8)+"01",d=parse(s);d.setMonth(d.getMonth()+1);d.setDate(0);return [s,fmt(d)]} const s=weekStart(k);return [s,addD(s,6)] }
+const lastDays=n=>{const t=today(),a=[];for(let i=n-1;i>=0;i--)a.push(addD(t,-i));return a};
+const tmin=s=>{const a=String(s).split(":");return (+a[0])*60+(+a[1])};
+const bedOff=s=>(tmin(s)-1080+1440)%1440;            /* 18:00を0とした就寝時刻（分） */
+const slDur=sl=>((tmin(sl.w)-tmin(sl.b)+1440)%1440)/60;
+const offStr=o=>{const m=(Math.round(o)+1080)%1440;return Math.floor(m/60)+":"+pad(m%60)};
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const sd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)*(x-m))))};
+
+/* ================= 状態 ================= */
+let S={name:"",no:"",cls:"",pin:"",syncOn:0,lastSync:0,sd:[],grade:0,mode:"easy",vow:"",wq:{},sent:{},logs:{},goals:[],tests:[]};
+let cur=today(), tab="rec", more=false, confirmReset=false, DC={};
+const U={subj:"ma",unit:0,method:"solve",smin:30,und:2,ex:"pu",sets:3,reps:10,act:"step",amin:20,inten:1,
+ bed:"22:30",wake:"06:30",q:2,sc:0,sun:0,rd:15,memo:"",test:"grip",tval:"",gk:"sMin",gp:"all",gt:300,evx:"",vow:"",hd:1,tsv:"",pin:"",ezb:"",ezw:"",ezs:"",eza:""};
+const day=k=>S.logs[k]||{};
+function prune(k){const d=S.logs[k];if(!d)return;
+  ["s","w","e","l"].forEach(f=>{if(d[f]&&!d[f].length)delete d[f]});
+  if(d.m){MEALS.forEach(x=>{if(d.m[x[0]]&&!d.m[x[0]].length)delete d.m[x[0]]});if(!d.m.wt)delete d.m.wt;if(!Object.keys(d.m).length)delete d.m}
+  if(d.ev&&!(d.ev.t||[]).length&&!d.ev.x)delete d.ev;if(!d.rd)delete d.rd;if(!d.mood)delete d.mood;if(!d.memo)delete d.memo;if(!d.sl)delete d.sl;
+  if(!Object.keys(d).length)delete S.logs[k]}
+
+/* ================= 計算 ================= */
+function questsFor(k){const n=Math.round(parse(k).getTime()/864e5);return [QA[n%QA.length],QB[(n*3+1)%QB.length],QC[(n*2+3)%QC.length]]}
+function dayCalc(k){
+  if(DC[k])return DC[k];
+  const d=day(k),r={xp:{study:0,body:0,food:0,life:0,sleep:0,quest:0},subj:{},unit:{},method:{},mus:{},el:{},best:{},
+    nut:{pro:0,ca:0,vit:0,ene:0,wat:0},slp:{dur:0,rhy:0,hab:0},lif:{self:0,heart:0,digi:0,cult:0},
+    f:{sMin:0,sub:{},nsub:0,solve:0,mvpa:0,sets:0,str:0,bal:0,g6:0,water:0,meals:0,bf:0,sl:0,read:0,life:0,any:0}};
+  /* 学習：1日180分ぶんまで */
+  let rem=180;
+  (d.s||[]).forEach(e=>{const sid=e[0],u=e[1],mt=e[2],min=e[3],und=e[4],g=e[5]||0,eff=Math.min(min,rem);rem-=eff;
+    const xp=eff*2*((MMAP[mt]||[0,0,1])[2]);r.xp.study+=xp;r.subj[sid]=(r.subj[sid]||0)+xp;
+    const o=r.unit[sid+":"+g+":"+u]||(r.unit[sid+":"+g+":"+u]={xp:0,min:0,und:0});o.xp+=xp;o.min+=min;if(und)o.und=und;
+    r.method[mt]=(r.method[mt]||0)+min;r.f.sMin+=min;r.f.sub[sid]=(r.f.sub[sid]||0)+min;if(mt==="solve"||mt==="fix"||mt==="recall")r.f.solve+=min});
+  r.f.nsub=Object.keys(r.f.sub).length;
+  /* 運動：1日300EXPまで。筋肉と体力要素にも配分する */
+  const parts=[];
+  (d.w||[]).forEach(e=>{const ex=EXMAP[e[0]];if(!ex)return;const sets=e[1],reps=e[2],xp=sets*8,mus={};
+    ex.p.forEach(m=>mus[m]=(mus[m]||0)+xp);ex.s.forEach(m=>mus[m]=(mus[m]||0)+xp*.5);
+    const el=ex.pw?{pw:.6,st:.4}:(ex.t==="s"||reps>15)?{me:.7,st:.3}:{st:.6,me:.4};
+    parts.push({xp,mus,el});r.f.sets+=sets;r.f.mvpa+=sets*2;r.best[ex.id]=Math.max(r.best[ex.id]||0,reps)});
+  (d.e||[]).forEach(e=>{const a=ACTMAP[e[0]];if(!a)return;const min=e[1],it=a.soft?0:e[2],xp=min*INT[it][2];
+    parts.push({xp,mus:{},el:a.el});if(it>=1)r.f.mvpa+=min;if(a.soft)r.f.str+=min});
+  const raw=parts.reduce((a,p)=>a+p.xp,0),fac=raw>300?300/raw:1;
+  parts.forEach(p=>{r.xp.body+=p.xp*fac;for(const m in p.mus)r.mus[m]=(r.mus[m]||0)+p.mus[m]*fac;for(const e in p.el)r.el[e]=(r.el[e]||0)+p.xp*p.el[e]*fac});
+  /* 食事：食品群1つ4EXP、主食＋主菜＋野菜がそろうと＋8、水分1杯2EXP（8杯まで）、6群すべてで＋14 */
+  const m=d.m||{},gs=new Set();
+  MEALS.forEach(x=>{const g=m[x[0]]||[];if(g.length)r.f.meals++;
+    g.forEach(n=>{gs.add(n);r.nut[n===1?"pro":n===2?"ca":(n===3||n===4)?"vit":"ene"]+=4;r.xp.food+=4});
+    if(g.includes(5)&&g.includes(1)&&(g.includes(3)||g.includes(4))){r.f.bal++;r.xp.food+=8}});
+  r.f.bf=(m.b||[]).length?1:0;r.f.water=m.wt||0;const wt=Math.min(m.wt||0,8);r.nut.wat+=wt*2;r.xp.food+=wt*2;
+  if(gs.size===6){r.f.g6=1;r.xp.food+=14}
+  /* 睡眠：時間＋習慣＋リズム */
+  if(d.sl&&d.sl.b&&d.sl.w){const du=slDur(d.sl);r.f.sl=du;r.slp.dur=du>=8&&du<=10?50:du>=7?35:du>=6?20:10;
+    r.slp.hab=(d.sl.sc?10:0)+(d.sl.sun?5:0);
+    const prev=[];for(let i=1;i<=7;i++){const p=S.logs[addD(k,-i)];if(p&&p.sl&&p.sl.b)prev.push(bedOff(p.sl.b))}
+    if(prev.length>=2&&Math.abs(bedOff(d.sl.b)-mean(prev))<=30)r.slp.rhy=10;
+    r.xp.sleep=r.slp.dur+r.slp.hab+r.slp.rhy}
+  /* 生活 */
+  (d.l||[]).forEach(id=>{const it=LIFEMAP[id];if(it){r.lif[it.g]+=8;r.xp.life+=8;r.f.life++}});
+  const rd=Math.min(d.rd||0,30);r.lif.cult+=rd;r.xp.life+=rd;r.f.read=d.rd||0;
+  if(d.memo){r.lif.heart+=10;r.xp.life+=10} if(d.mood){r.lif.heart+=5;r.xp.life+=5} if(d.ev){r.lif.heart+=5;r.xp.life+=5}
+  for(const a in AREAS)r.xp[a]=Math.round(r.xp[a]);
+  r.f.any=(r.xp.study+r.xp.body+r.xp.food+r.xp.life+r.xp.sleep)>0?1:0;
+  r.xp.quest=questsFor(k).filter(q=>q[1](r.f)).length*30;
+  r.xp.total=r.xp.study+r.xp.body+r.xp.food+r.xp.life+r.xp.sleep+r.xp.quest;
+  return DC[k]=r;
+}
+function goalProg(g,k){const p=GPER[g.p]?[GPER[g.p][1],GPER[g.p][2]]:periodOf(k,g.p);let v=0;for(const key in S.logs){if(key>=p[0]&&key<=p[1])v+=GKIND[g.k][2](dayCalc(key).f)}return Math.round(v)}
+function goalWins(g){if(GPER[g.p])return goalProg(g)>=g.t?1:0;let n=0,k=g.c,t=today(),guard=0;while(guard++<600){const p=periodOf(k,g.p);if(p[0]>t)break;if(goalProg(g,p[0])>=g.t)n++;k=addD(p[1],1)}return n}
+const lvNeed=l=>150+(l-1)*60, arNeed=l=>80+(l-1)*30, subNeed=l=>40+(l-1)*15;
+function toLv(xp,need){let l=1;xp=Math.max(0,xp);while(xp>=need(l)){xp-=need(l);l++}return {lv:l,into:xp,need:need(l),pct:xp/need(l)*100}}
+function winCalc(){const acc={},sub=new Set();
+  for(const k in S.logs){if(k<WIN.from||k>WIN.to)continue;const f=dayCalc(k).f,d=S.logs[k];
+    ["ja","ma","en","sc","so"].forEach(x=>{if(f.sub[x])sub.add(x)});WQ.forEach(q=>{if(q.f)acc[q.id]=(acc[q.id]||0)+q.f(f,d)})}
+  const pre=today()<WIN.from;return WQ.map(q=>{const v=pre&&(q.m||q.id==="vow")?0:q.m?(S.wq[q.id]?1:0):q.id==="five"?sub.size:q.id==="vow"?(S.vow?1:0):Math.round(acc[q.id]||0),t=q.tg?q.tg[S.grade||0]:q.t||1;return {q,v,t,done:v>=t}})}
+function calc(){
+  const A={xp:{study:0,body:0,food:0,life:0,sleep:0,quest:0},subj:{},unit:{},method:{},mus:{},el:{},best:{},
+    nut:{pro:0,ca:0,vit:0,ene:0,wat:0},slp:{dur:0,rhy:0,hab:0},lif:{self:0,heart:0,digi:0,cult:0},
+    sum:{sMin:0,mvpa:0,sets:0,bal:0,g6:0,sl8:0,read:0,days:0,q:0,memo:0}};
+  const add=(o,s)=>{for(const x in s)o[x]=(o[x]||0)+s[x]};
+  const keys=Object.keys(S.logs).sort();
+  keys.forEach(k=>{const r=dayCalc(k);add(A.xp,{study:r.xp.study,body:r.xp.body,food:r.xp.food,life:r.xp.life,sleep:r.xp.sleep,quest:r.xp.quest});
+    add(A.subj,r.subj);add(A.method,r.method);add(A.mus,r.mus);add(A.el,r.el);add(A.nut,r.nut);add(A.slp,r.slp);add(A.lif,r.lif);
+    for(const u in r.unit){const o=A.unit[u]||(A.unit[u]={xp:0,min:0,und:0,last:""});o.xp+=r.unit[u].xp;o.min+=r.unit[u].min;if(r.unit[u].und)o.und=r.unit[u].und;o.last=k}
+    for(const e in r.best)A.best[e]=Math.max(A.best[e]||0,r.best[e]);
+    const f=r.f;A.sum.sMin+=f.sMin;A.sum.mvpa+=f.mvpa;A.sum.sets+=f.sets;A.sum.bal+=f.bal;A.sum.g6+=f.g6;if(f.sl>=8)A.sum.sl8++;A.sum.read+=f.read;A.sum.days+=f.any;A.sum.q+=r.xp.quest/30;if(day(k).memo)A.sum.memo++});
+  A.wins=0;A.goalXP=0;S.goals.forEach(g=>{const w=goalWins(g);A.wins+=w;A.goalXP+=w*(GPER[g.p]?GPER[g.p][3][g.lv-1]:100)});
+  A.win=winCalc();A.winN=A.win.filter(w=>w.done).length;
+  A.total=A.xp.study+A.xp.body+A.xp.food+A.xp.life+A.xp.sleep+A.xp.quest+A.goalXP+A.winN*150;
+  let st=0,k=today();if(!(S.logs[k]&&dayCalc(k).f.any))k=addD(k,-1);while(S.logs[k]&&dayCalc(k).f.any){st++;k=addD(k,-1)}
+  let best=0,run=0,prev="";keys.forEach(x=>{if(!dayCalc(x).f.any)return;run=(prev&&addD(prev,1)===x)?run+1:1;prev=x;if(run>best)best=run});
+  A.streak=st;A.bestStreak=best;A.main=toLv(A.total,lvNeed);A.area={};for(const a in AREAS)A.area[a]=toLv(A.xp[a],arNeed);
+  A.subjN=SUBJ.filter(s=>A.subj[s.id]>0).length;A.musN=MUS.filter(m=>A.mus[m[0]]>0).length;
+  return A;
+}
+function badgeList(c){const s=c.sum;return [
+  ["はじめの一歩","はじめて記録する",s.days>=1],["3日つづいた","3日連続で記録",c.bestStreak>=3],["1週間の習慣","7日連続で記録",c.bestStreak>=7],["冬休みマスター","冬休みの"+WDAYS+"日すべて記録",Array.from({length:WDAYS},(_,i)=>addD(WIN.from,i)).every(k=>S.logs[k]&&dayCalc(k).f.any)],
+  ["学びの10時間","学習 合計10時間",s.sMin>=600],["学びの30時間","学習 合計30時間",s.sMin>=1800],["5教科バランス","5教科すべてを学習",["ja","ma","en","sc","so"].every(x=>c.subj[x]>0)],["単元マスター","どれかの単元がレベル5",Object.keys(c.unit).some(u=>!u.endsWith(":-1")&&toLv(c.unit[u].xp,subNeed).lv>=5)],
+  ["動ける体","息がはずむ運動 合計8時間",s.mvpa>=480],["全身きたえた","12の部位すべてを使う",c.musN>=12],["筋トレ60セット","筋トレ 合計60セット",s.sets>=60],["オールラウンダー","体力6要素すべてレベル3",EL.every(e=>toLv(c.el[e[0]]||0,subNeed).lv>=3)],
+  ["バランス食25回","バランスのよい食事を25回",s.bal>=25],["6群コンプリート","6群そろった日が7日",s.g6>=7],["ねむりの名人","8時間以上ねた日が10日",s.sl8>=10],["読書家","読書 合計3時間",s.read>=180],
+  ["日記10日","ひとこと日記を10日書く",s.memo>=10],["クエストハンター","クエストを30こ達成",s.q>=30],["有言実行","目標を1回達成",c.wins>=1],["大樹に成長","レベル15になる",c.main.lv>=15]]}
+/* 直近n日の集計 */
+function recent(n){const ks=lastDays(n),R={ks,f:ks.map(k=>dayCalc(k).f),mus:{},musLast:{},method:{},sub:{}};
+  ks.forEach(k=>{const d=day(k);(d.w||[]).forEach(e=>{const ex=EXMAP[e[0]];if(!ex)return;
+      ex.p.forEach(m=>{R.mus[m]=(R.mus[m]||0)+e[1];R.musLast[m]=k});ex.s.forEach(m=>{R.mus[m]=(R.mus[m]||0)+e[1]*.5})});
+    const r=dayCalc(k);for(const m in r.method)R.method[m]=(R.method[m]||0)+r.method[m];for(const s in r.f.sub)R.sub[s]=(R.sub[s]||0)+r.f.sub[s]});
+  return R}
+/* ================= 保存 ================= */
+let cloud=null,mode="mem",loaded=false,dirtyM=new Set(),dirtyMain=false,writing=false,timer=null;
+const LS="lifequest-v2",LS1="lifequest-v1";
+function setSave(text,warn){showSync();const el=document.getElementById("save");el.classList.toggle("warn",!!warn);el.lastElementChild.textContent=text}
+function saved(){setSave(mode==="cloud"?"アカウントに保存ずみ":mode==="local"?"この端末のブラウザに保存ずみ":"保存できません（閉じると消えます）",mode==="mem")}
+function touch(k){if(k)dirtyM.add(k.slice(0,7));else dirtyMain=true;if(S.syncOn){const v=k||"*";if(!S.sd.includes(v))S.sd.push(v)}clearTimeout(timer);timer=setTimeout(flush,700);if(mode!=="mem")setSave("保存中…")}
+async function flush(){
+  if(writing||!loaded)return;writing=true;
+  try{
+    if(mode==="cloud"){
+      while(dirtyM.size||dirtyMain){
+        if(dirtyMain){dirtyMain=false;await cloud.doc("main").set({v:2,j:JSON.stringify({name:S.name,no:S.no,cls:S.cls,pin:S.pin,syncOn:S.syncOn,lastSync:S.lastSync,sd:S.sd,grade:S.grade,mode:S.mode,vow:S.vow,wq:S.wq,sent:S.sent,goals:S.goals,tests:S.tests})})}
+        const ms=[...dirtyM];dirtyM.clear();
+        for(const ym of ms){const o={};for(const k in S.logs)if(k.slice(0,7)===ym)o[k]=S.logs[k];await cloud.doc("m-"+ym).set({v:2,j:JSON.stringify(o)})}
+      }
+    }else if(mode==="local"){dirtyM.clear();dirtyMain=false;localStorage.setItem(LS,JSON.stringify(S))}
+    saved();queueSync();
+  }catch(e){
+    if(mode==="cloud"){Object.keys(S.logs).forEach(x=>dirtyM.add(x.slice(0,7)));dirtyMain=true;setSave("保存に失敗しました。通信を確認してください。次の記録のときにもう一度保存します",true)}
+    else{mode="mem";saved()}
+  }
+  writing=false;
+}
+const DRE=/^\d{4}-\d\d-\d\d$/,TRE=/^\d\d:\d\d$/;
+function cleanDay(d){const n={};if(!d||typeof d!=="object")return n;
+  const v1s={"国語":"ja","数学":"ma","英語":"en","理科":"sc","社会":"so"},v1e={"ランニング":"run","ストレッチ":"str","球技":"ball","ウォーキング":"walk","部活動":"ball"};
+  if(Array.isArray(d.s))n.s=d.s.map(x=>{if(!Array.isArray(x))return null;
+    if(x.length===2)return +x[1]>0?[v1s[x[0]]||"ot",v1s[x[0]]?0:2,"hw",+x[1],0]:null;
+    if(!SMAP[x[0]]||!(+x[3]>0))return null;const g=Math.max(0,Math.min(3,Math.round(+x[5]||0)));
+    return [x[0],+x[1]===-1?-1:Math.max(0,Math.min(+x[1]||0,ulist(x[0],g).length-1)),MMAP[x[2]]?x[2]:"hw",Math.min(+x[3],600),Math.max(0,Math.min(3,+x[4]||0)),g]}).filter(Boolean);
+  if(Array.isArray(d.w))n.w=d.w.filter(x=>Array.isArray(x)&&EXMAP[x[0]]&&+x[1]>0&&+x[2]>0).map(x=>[x[0],Math.min(+x[1],10),Math.min(+x[2],600)]);
+  if(Array.isArray(d.e))n.e=d.e.map(x=>{if(!Array.isArray(x)||!(+x[1]>0))return null;
+    if(ACTMAP[x[0]])return [x[0],Math.min(+x[1],600),Math.max(0,Math.min(2,+x[2]||0))];
+    return x.length===2?[v1e[x[0]]||"walk",+x[1],1]:null}).filter(Boolean);
+  if(d.m&&typeof d.m==="object"){n.m={};MEALS.forEach(x=>{const g=d.m[x[0]];
+      if(Array.isArray(g))n.m[x[0]]=[...new Set(g.filter(v=>v>=1&&v<=6))];else if(g)n.m[x[0]]=[5]});
+    if(d.m.v&&!Array.isArray(d.m.d))n.m.d=[...new Set([...(n.m.d||[]),3])];
+    if(+d.m.wt>0)n.m.wt=Math.min(+d.m.wt,20)}
+  if(typeof d.sl==="number"&&d.sl>0){const b=(390-d.sl*60+1440)%1440;n.sl={b:pad(Math.floor(b/60))+":"+pad(b%60),w:"06:30",q:2}}
+  else if(d.sl&&TRE.test(d.sl.b||"")&&TRE.test(d.sl.w||""))n.sl={b:d.sl.b,w:d.sl.w,q:Math.max(1,Math.min(3,+d.sl.q||2)),sc:d.sl.sc?1:0,sun:d.sl.sun?1:0};
+  if(Array.isArray(d.l)){n.l=[...new Set(d.l.filter(x=>LIFEMAP[x]))];if(d.l.includes("read")&&!d.rd)n.rd=10}
+  if(+d.rd>0)n.rd=Math.min(+d.rd,600);
+  if(+d.mood>=1&&+d.mood<=5)n.mood=+d.mood;
+  if(typeof d.memo==="string"&&d.memo.trim())n.memo=d.memo.slice(0,200);
+  if(d.ev&&typeof d.ev==="object"){const t=Array.isArray(d.ev.t)?[...new Set(d.ev.t.filter(i=>i>=0&&i<EVT.length))]:[],x=typeof d.ev.x==="string"?d.ev.x.slice(0,200):"";if(t.length||x)n.ev={t,x}}
+  return n}
+function cleanMain(o){const r={name:"",no:"",cls:"",pin:"",syncOn:0,lastSync:0,sd:[],grade:0,mode:"easy",vow:"",wq:{},sent:{},goals:[],tests:[]};if(!o||typeof o!=="object")return r;
+  if(+o.grade>=1&&+o.grade<=3)r.grade=Math.round(+o.grade);if(o.mode==="full")r.mode="full";
+  if(typeof o.cls==="string")r.cls=o.cls.replace(/[^0-9A-Za-z]/g,"").slice(0,2);if(typeof o.pin==="string"&&/^\d{4}$/.test(o.pin))r.pin=o.pin;
+  if(o.syncOn)r.syncOn=1;if(+o.lastSync>0)r.lastSync=+o.lastSync;if(Array.isArray(o.sd))r.sd=o.sd.filter(k=>k==="*"||DRE.test(k)).slice(0,400);
+  if(typeof o.no==="string")r.no=o.no.replace(/[^0-9]/g,"").slice(0,3);if(typeof o.vow==="string")r.vow=o.vow.slice(0,200);
+  if(o.wq&&typeof o.wq==="object")WQ.forEach(q=>{if(q.m&&o.wq[q.id])r.wq[q.id]=1});
+  if(o.sent&&typeof o.sent==="object")for(const k in o.sent)if(DRE.test(k))r.sent[k]=1;
+  if(typeof o.name==="string")r.name=o.name.slice(0,12);
+  if(Array.isArray(o.goals))r.goals=o.goals.filter(g=>g&&GKIND[g.k]&&g.t>0&&DRE.test(g.c||"")&&(GPER[g.p]?g.lv>=1&&g.lv<=3:(g.p==="week"||g.p==="month"))).slice(0,6).map(g=>GPER[g.p]?{k:g.k,t:Math.round(+g.t),p:g.p,lv:+g.lv,c:g.c}:{k:g.k,t:+g.t,p:g.p,c:g.c});
+  if(Array.isArray(o.tests))r.tests=o.tests.filter(t=>Array.isArray(t)&&DRE.test(t[0]||"")&&TMAP[t[1]]&&+t[2]>0).slice(-300).map(t=>[t[0],t[1],+t[2]]);
+  return r}
+function putLogs(src){if(!src||typeof src!=="object")return;for(const k in src){if(!DRE.test(k))continue;const n=cleanDay(src[k]);if(Object.keys(n).length)S.logs[k]=n}}
+const jp=s=>{try{return JSON.parse(s)}catch(e){return null}};
+async function load(){
+  let gotCloud=false;
+  try{
+    const use=window.claude&&window.claude.use;
+    if(use){
+      const res=await Promise.all([use("db"),use("user")]);
+      const id=res[0]&&res[1]?await res[1].id():null;
+      if(id){
+        const col=res[0].collection("data/users/"+id);
+        const snap=await Promise.race([col.limit(1000).get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),10000))]);
+        cloud=col;mode="cloud";gotCloud=true;
+        const docs={};snap.docs.forEach(d=>{docs[d.id]=d.data()||{}});
+        if(docs.main){const m=cleanMain(jp(docs.main.j));S=Object.assign(m,{logs:{}});
+          for(const idd in docs)if(idd.slice(0,2)==="m-")putLogs(jp(docs[idd].j))}
+        else if(docs.save){const m=cleanMain(docs.save);S=Object.assign(m,{goals:[],logs:{}});putLogs(docs.save.logs);
+          dirtyMain=true;Object.keys(S.logs).forEach(k=>dirtyM.add(k.slice(0,7)))}
+      }
+    }
+  }catch(e){}
+  if(!gotCloud){
+    try{const raw=localStorage.getItem(LS),old=raw?null:localStorage.getItem(LS1),o=jp(raw||old);mode="local";
+      if(o){const m=cleanMain(o);if(!raw)m.goals=[];S=Object.assign(m,{logs:{}});putLogs(o.logs)}
+    }catch(e){mode="mem"}
+  }
+  loaded=true;DC={};syncU();if(!TABS.some(x=>x[0]===location.hash.slice(1)))tab=S.mode==="full"?"home":"rec";renderAll();
+  if(dirtyMain||dirtyM.size)flush();else saved();
+}
+
+/* ================= スプレッドシートと同期（GitHub版で config.js に送り先がある時だけ動く） ================= */
+const SYNC_URL=(window.WQ_CONFIG&&typeof WQ_CONFIG.syncUrl==="string"&&/^https:\/\/script\.google\.com\//.test(WQ_CONFIG.syncUrl))?WQ_CONFIG.syncUrl:"";
+let syncT=null,syncing=false,syncErr="",syncAsk=null,syncBusy="";
+const syncKey=()=>S.grade+"-"+S.cls+"-"+S.no;
+const syncIdOk=()=>S.grade>=1&&!!S.cls&&!!S.no&&!!S.name;
+function syncReady(){return !!SYNC_URL&&!!S.syncOn&&syncIdOk()&&/^\d{4}$/.test(S.pin)}
+async function callSync(p){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
+  try{const r=await fetch(SYNC_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({v:1,grade:S.grade,cls:S.cls,no:S.no,name:S.name,pin:S.pin},p)),signal:ac.signal,redirect:"follow"});
+    const j=await r.json();return j&&typeof j==="object"?j:{ok:false,error:"bad"}}
+  catch(e){return {ok:false,error:"net"}}finally{clearTimeout(tm)}}
+const SERR={net:"通信できませんでした。インターネットにつながっているか確かめてください",pin:"合言葉がちがいます。学年・組・番号と合言葉を確かめてください",busy:"先生のスプレッドシートがこみあっています。少しあとで自動でやり直します",bad:"送り先の設定がちがうようです。先生に伝えてください",input:"学年・組・番号・名前・合言葉を確かめてください"};
+function summaryOf(c){const ks=Object.keys(S.logs).filter(k=>k>=WIN.from&&k<=WIN.to),fs=ks.map(k=>dayCalc(k).f),sum=g=>Math.round(fs.reduce((a,f)=>a+g(f),0));
+  const head=["学年","組","番号","名前","レベル","称号","合計EXP","冬休みに記録した日","連続記録(日)","学習合計(分)","国語","数学","英語","理科","社会","息がはずむ運動(分)","筋トレ(セット)","8時間以上ねた日","バランス食(回)","読書(分)","冬休みクエスト達成数"].concat(WQ.map(q=>q.n),["目標(達成/立てた)","新年の目標","バッジ数","記録のしかた"]);
+  const val=["中"+S.grade,S.cls,S.no,S.name,c.main.lv,TITLES.filter(t=>c.main.lv>=t[0]).pop()[1],c.total,sum(f=>f.any),c.streak,sum(f=>f.sMin)].concat(["ja","ma","en","sc","so"].map(x=>sum(f=>f.sub[x]||0)),
+    [sum(f=>f.mvpa),sum(f=>f.sets),sum(f=>f.sl>=8?1:0),sum(f=>f.bal),sum(f=>f.read),c.winN],c.win.map(w=>w.done?"○":""),[S.goals.filter(g=>goalWins(g)>0).length+"/"+S.goals.length,S.vow||"",badgeList(c).filter(b=>b[2]).length,S.mode==="full"?"くわしく":"かんたん",badgeList(c).filter(b=>b[2]).map(b=>b[0]).join(" / ")]);
+  head.push("手に入れたバッジ");
+  return {head,val}}
+function backupJson(){return JSON.stringify({v:2,name:S.name,no:S.no,cls:S.cls,grade:S.grade,mode:S.mode,vow:S.vow,wq:S.wq,goals:S.goals,tests:S.tests,logs:S.logs})}
+function queueSync(ms){if(!syncReady())return;clearTimeout(syncT);syncT=setTimeout(doSync,ms||4000)}
+async function doSync(full){
+  if(!syncReady()||syncing)return;if(!full&&!S.sd.length)return;
+  syncing=true;syncErr="";showSync();
+  const all=Object.keys(S.logs).filter(k=>dayCalc(k).f.any).sort(),send=full||S.sd.includes("*")?all:S.sd.filter(k=>all.includes(k)),sent=S.sd.slice(),c=calc();
+  const r=await callSync({action:"save",cols:COLS,dates:all.map(k=>k.replace(/-/g,"/")),rows:send.map(k=>rowOf(k,c)),summary:summaryOf(c),backup:backupJson()});
+  syncing=false;
+  if(r.ok){S.sd=S.sd.filter(x=>!sent.includes(x));S.lastSync=Date.now();touchLocal()}
+  else{syncErr=r.error||"net";if(syncErr==="pin"){S.syncOn=0;touchLocal()}else queueSync(60000)}
+  showSync();renderAll()}
+function touchLocal(){dirtyMain=true;clearTimeout(timer);timer=setTimeout(flush,300)}
+function syncLabel(){if(!SYNC_URL)return "";if(!S.syncOn)return "スプレッドシートと未接続";if(syncing)return "スプレッドシートに送信中…";
+  if(syncErr)return "同期できませんでした";if(S.sd.length)return "同期待ち";
+  if(S.lastSync){const d=new Date(S.lastSync);return "スプレッドシートと同期ずみ "+(d.getMonth()+1)+"/"+d.getDate()+" "+d.getHours()+":"+pad(d.getMinutes())}return "スプレッドシートと同期ずみ"}
+function showSync(){const el=document.getElementById("syncst");if(!el)return;el.textContent=syncLabel();el.classList.toggle("warn",!!syncErr||(!!SYNC_URL&&!S.syncOn))}
+function syncCard(){if(!SYNC_URL)return "";
+  const idTxt=`中${S.grade||"?"}年 ${S.cls||"?"}組 ${S.no||"?"}番 ${esc(S.name||"（名前なし）")}`;
+  if(!S.syncOn){
+    const miss=[!S.grade&&"学年",!S.cls&&"組",!S.no&&"番号",!S.name&&"名前"].filter(Boolean);
+    const ask=syncAsk?`<div class="note" style="color:var(--ink)"><b>スプレッドシートに、この番号の記録が${syncAsk.days}日分あります。</b>
+       <div class="row" style="margin-top:8px"><button class="btn go" data-a="syncLoad">スプレッドシートの記録をよびだす</button><button class="btn red" data-a="syncOver">この端末の記録で上書きする</button></div>
+       <p class="hint" style="margin-top:6px">別の端末で記録していた人は「よびだす」。この端末の記録のほうが新しい人だけ「上書き」をおします。</p></div>`:"";
+    return win("先生のスプレッドシートとつなぐ","1回だけ設定すれば、あとは自動で送られる",
+     `<p class="lead">つなぐと、記録するたびに先生のスプレッドシートへ自動で送られます。別のスマホやパソコンでも、合言葉で記録をよびだせます。</p>
+      ${miss.length?`<p class="hint" style="color:var(--accent)">先に、いちばん上に <b>${miss.join("・")}</b> を入れてください。</p>`:`<p class="lead">${idTxt}</p>`}
+      <div class="row"><label class="fl">合言葉（数字4けた）<input type="password" inputmode="numeric" id="u-pin" data-u="pin" maxlength="4" value="${esc(U.pin||"")}" autocomplete="off" style="width:110px"></label>
+      <button class="btn go" data-a="syncStart" style="align-self:flex-end" ${miss.length||syncBusy?"disabled":""}>${syncBusy||"つなぐ"}</button></div>
+      <p class="hint" style="margin-top:6px">合言葉は自分で決めて、わすれないようにメモしておこう。ほかの人には教えません。わすれたら先生に相談してください。</p>
+      ${syncErr?`<p class="hint" style="color:var(--accent);margin-top:6px">${SERR[syncErr]||SERR.net}</p>`:""}${ask}`)}
+  return win("先生のスプレッドシートと同期中",idTxt,
+   `<p class="lead">${esc(syncLabel())}</p>${syncErr?`<p class="hint" style="color:var(--accent)">${SERR[syncErr]||SERR.net}</p>`:""}
+    <div class="row"><button class="btn" data-a="syncNow" ${syncing?"disabled":""}>いますぐ送る</button><button class="btn sm" data-a="syncStop">同期をやめる</button></div>
+    <p class="hint" style="margin-top:6px">記録すると数秒後に自動で送られます。送られるのは、日ごとの記録（気分・日記・出来事をふくむ）と、レベル・クエストのまとめです。</p>`)}
+async function syncStart(){const pin=String(U.pin||"");if(!/^\d{4}$/.test(pin))return say("合言葉は数字4けたで入れてください");if(!syncIdOk())return say(SERR.input);
+  syncBusy="確かめています…";syncErr="";syncAsk=null;S.pin=pin;renderAll();
+  const r=await callSync({action:"hello"});syncBusy="";
+  if(!r.ok){syncErr=r.error||"net";return renderAll()}
+  const localDays=Object.keys(S.logs).filter(k=>dayCalc(k).f.any).length;
+  if(r.exists&&r.days>0){if(!localDays)return syncLoad();syncAsk={days:r.days};return renderAll()}
+  syncGo()}
+function syncGo(){S.syncOn=1;S.sd=["*"];syncAsk=null;touchLocal();say("先生のスプレッドシートとつないだ！\nこれからは自動で送られます",true);renderAll();doSync(true)}
+async function syncLoad(){syncBusy="よびだし中…";renderAll();const r=await callSync({action:"load"});syncBusy="";
+  if(!r.ok||!r.backup){syncErr=(r&&r.error)||"net";return renderAll()}
+  let o=null;try{o=JSON.parse(r.backup)}catch(e){}if(!o){syncErr="bad";return renderAll()}
+  const m=cleanMain(o),keep={pin:S.pin,mode:S.mode};S=Object.assign(m,{logs:{}},{pin:keep.pin,syncOn:1,lastSync:Date.now(),sd:[]});if(!o.mode)S.mode=keep.mode;putLogs(o.logs);
+  Object.keys(S.logs).forEach(k=>dirtyM.add(k.slice(0,7)));DC={};syncAsk=null;syncErr="";cur=today();syncU();touchLocal();renderAll();
+  say("スプレッドシートから"+Object.keys(S.logs).length+"日分の記録をよびだした！",true)}
+
+/* ================= メッセージ ================= */
+let mq=[],mbusy=false;
+function say(text,up){mq.push([text,up]);if(!mbusy)nextMsg()}
+function nextMsg(){const el=document.getElementById("msg");if(!mq.length){mbusy=false;el.classList.remove("show");return}
+  mbusy=true;const m=mq.shift();el.textContent=m[0];el.classList.toggle("up",!!m[1]);el.classList.add("show");setTimeout(nextMsg,m[1]?2800:1800)}
+function lvMap(c){const m={};
+  for(const a in AREAS)m[AREAS[a]]=c.area[a].lv;
+  SUBJ.forEach(s=>{if(c.subj[s.id])m[s.n]=toLv(c.subj[s.id],arNeed).lv});
+  for(const u in c.unit){const p=u.split(":");if(+p[2]<0)continue;m[SMAP[p[0]].n+"「"+uname(p[0],+p[1],+p[2])+"」"]=toLv(c.unit[u].xp,subNeed).lv}
+  MUS.forEach(x=>{if(c.mus[x[0]])m[x[1]+"（"+x[2]+"）"]=toLv(c.mus[x[0]],subNeed).lv});
+  EL.forEach(x=>{if(c.el[x[0]])m[x[1]]=toLv(c.el[x[0]],subNeed).lv});
+  return m}
+function act(k,fn,what){
+  if(!loaded)return say("よみこみ中です。少し待ってください");
+  const before=calc(),bq=k?dayCalc(k).xp.quest:0,bb=badgeList(before),bl=lvMap(before);
+  if(k){if(!S.logs[k])S.logs[k]={};fn(S.logs[k]);prune(k);touch(k)}else{fn();touch()}
+  DC={};
+  const after=calc(),diff=after.total-before.total;
+  if(what&&diff>0)say(what+"\n"+diff+" EXP を手に入れた！");
+  for(const e in after.best)if(before.best[e]&&after.best[e]>before.best[e])say(EXMAP[e].n+" 自己ベスト更新！ "+after.best[e]+(EXMAP[e].t==="s"?"秒":"回"),true);
+  if(k&&dayCalc(k).xp.quest>bq)say("クエスト達成！");
+  if(after.goalXP>before.goalXP)say("目標を達成した！ ボーナス"+(after.goalXP-before.goalXP)+"EXP！",true);
+  after.win.forEach((w,i)=>{if(w.done&&!before.win[i].done)say("冬休みクエスト「"+w.q.n+"」達成！\nボーナス150EXP！",true)});
+  const al=lvMap(after);let n=0;for(const x in al)if(al[x]>(bl[x]||1)&&n<2){n++;say(x+" が レベル"+al[x]+" に上がった！")}
+  if(after.main.lv>before.main.lv)say((S.name||"ぼうけん者")+"は レベル"+after.main.lv+"に あがった！",true);
+  badgeList(after).forEach((b,i)=>{if(b[2]&&!bb[i][2])say("バッジ「"+b[0]+"」を手に入れた！ 樹に実がなった。",true)});
+  renderAll();
+}
+
+/* ================= 部品 ================= */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const win=(t,sub,body,cls)=>`<section class="win ${cls||""}"><h2>${t}${sub?`<span>${sub}</span>`:""}</h2>${body}</section>`;
+const bar=(pct,cls)=>`<div class="bar ${cls||""}"><b style="width:${Math.max(0,Math.min(100,pct))}%"></b></div>`;
+const chips=(key,opts,val)=>opts.map(o=>`<button class="chip" data-set="${key}" data-v="${o[0]}" aria-pressed="${String(val)===String(o[0])?"true":"false"}"${o[2]?` title="${o[2]}"`:""}>${o[1]}</button>`).join("");
+const tips=a=>`<ul class="tips">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+const sel=(key,opts,val,lab)=>`<select id="u-${key}" data-u="${key}" aria-label="${lab}">${opts.map(o=>`<option value="${o[0]}"${String(o[0])===String(val)?" selected":""}>${esc(o[1])}</option>`).join("")}</select>`;
+const numIn=(key,val,max,lab,step)=>`<input type="number" id="u-${key}" data-u="${key}" data-n="1" min="1" max="${max}" step="${step||1}" value="${val}" aria-label="${lab}">`;
+function stackChart(cols,h){const max=Math.max(1,...cols.map(c=>c.segs.reduce((a,s)=>a+s[1],0)));h=h||150;
+  return `<div class="chart" style="height:${h+52}px">${cols.map(c=>{const tot=Math.round(c.segs.reduce((a,s)=>a+s[1],0));
+    return `<div class="c"><div class="v">${tot||""}</div><div class="st">${c.segs.filter(s=>s[1]>0).map(s=>`<div class="seg ${s[0]}" style="height:${Math.max(2,s[1]/max*h)}px" title="${esc(c.l)} ${esc(s[2])} ${Math.round(s[1])}${c.u||""}"></div>`).join("")}</div></div>`}).join("")}</div>
+  <div class="xl">${cols.map(c=>`<span class="${c.now?"now":""}">${esc(c.l)}</span>`).join("")}</div>`}
+function radar(items,cls){const cx=160,cy=118,R=74,n=items.length,max=Math.max(4,...items.map(i=>i.v));
+  const pt=(i,r)=>[cx+Math.sin(i/n*2*Math.PI)*r,cy-Math.cos(i/n*2*Math.PI)*r],P=a=>a.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+  let g="";[.25,.5,.75,1].forEach(f=>g+=`<polygon points="${P(items.map((_,i)=>pt(i,R*f)))}" fill="none" stroke="var(--grid)" stroke-width="1"/>`);
+  items.forEach((_,i)=>{const p=pt(i,R);g+=`<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="var(--grid)" stroke-width="1"/>`});
+  const dp=items.map((it,i)=>pt(i,R*Math.max(.04,it.v/max)));
+  g+=`<polygon points="${P(dp)}" fill="var(--k)" fill-opacity=".22" stroke="var(--k)" stroke-width="2" stroke-linejoin="round"/>`;
+  dp.forEach((p,i)=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--k)" stroke="var(--panel)" stroke-width="2"><title>${esc(items[i].n)} ${esc(items[i].t)}</title></circle>`);
+  items.forEach((it,i)=>{const p=pt(i,R+14),a=Math.abs(p[0]-cx)<8?"middle":p[0]>cx?"start":"end",dy=p[1]<cy-R/2?-8:p[1]>cy+R/2?10:0;
+    g+=`<text x="${p[0]}" y="${p[1]+dy}" text-anchor="${a}">${esc(it.n)}</text><text class="mut" x="${p[0]}" y="${p[1]+dy+13}" text-anchor="${a}">${esc(it.t)}</text>`});
+  return `<svg class="ch ${cls}" viewBox="0 0 320 250" role="img" aria-label="レーダーチャート">${g}</svg>`}
+function lvRows(list,cls){return `<div class="tw"><table><tbody>${list.map(x=>{const l=toLv(x.xp||0,x.need||subNeed);
+  return `<tr><td>${x.n}${x.sub?`<br><span class="hint">${x.sub}</span>`:""}</td><td class="num">Lv${l.lv}</td><td style="width:34%">${bar(l.pct,x.c||cls)}</td>${x.extra||""}</tr>`}).join("")}</tbody></table></div>`}
+
+/* ================= 樹と筋肉マップ ================= */
+function tree(c,nb){
+  const lv=c.main.lv,g=[`<rect x="20" y="176" width="200" height="6" fill="var(--soil)"/><rect x="40" y="182" width="160" height="4" fill="var(--soil)" opacity=".5"/>`];
+  if(c.total===0)g.push(`<ellipse cx="120" cy="172" rx="9" ry="6" fill="var(--bark)"/><text x="120" y="120" text-anchor="middle" font-family="DotGothic16,monospace" font-size="13" fill="var(--sub)">記録すると 芽が出る</text>`);
+  else{const h=Math.min(26+lv*5,120),w=Math.min(5+lv*.6,18),top=176-h,sc=Math.min(1,.42+lv*.035);
+    g.push(`<rect x="${120-w/2}" y="${top}" width="${w}" height="${h}" fill="var(--bark)"/>`);
+    if(lv>=5)g.push(`<path d="M120 ${top+h*.45} l${-26*sc} ${-22*sc}" stroke="var(--bark)" stroke-width="${w*.4}" fill="none"/><path d="M120 ${top+h*.35} l${28*sc} ${-20*sc}" stroke="var(--bark)" stroke-width="${w*.4}" fill="none"/>`);
+    const pos={study:[-22,-20,1],body:[24,-18,2],food:[-44,8,3],sleep:[44,10,5],life:[0,-2,4]},pts=[];
+    for(const f in pos){if(c.xp[f]<=0)continue;const r=(11+Math.min(c.area[f].lv,18)*1.7)*sc,x=120+pos[f][0]*sc,y=top+pos[f][1]*sc;pts.push([x,y,r]);
+      g.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--s${pos[f][2]})" opacity=".9" stroke="var(--ink)" stroke-width="1.5"><title>${AREAS[f]} Lv${c.area[f].lv}</title></circle>`)}
+    for(let i=0;i<Math.min(nb,16)&&pts.length;i++){const p=pts[i%pts.length],a=i*2.4,rr=p[2]*.55;
+      g.push(`<circle cx="${p[0]+Math.cos(a)*rr}" cy="${p[1]+Math.sin(a)*rr}" r="4" fill="var(--accent)" stroke="var(--panel)" stroke-width="1.5"/>`)}}
+  return `<svg id="tree" viewBox="0 0 240 190" role="img" aria-label="自分の樹">${g.join("")}</svg>`}
+function musMap(c,R){
+  const t=today(),g=[];
+  const fill=m=>{const xp=c.mus[m]||0;if(!xp)return "var(--soft)";const l=toLv(xp,subNeed).lv;return l>=10?"var(--q4)":l>=6?"var(--q3)":l>=3?"var(--q2)":"var(--q1)"};
+  const at=m=>{const hot=R.musLast[m]&&diffD(t,R.musLast[m])<=1;return `fill="${fill(m)}" stroke="${hot?"var(--accent)":"var(--ink)"}" stroke-width="${hot?2.5:1}"${hot?' stroke-dasharray="4 2"':""}`};
+  const ti=m=>`<title>${MUSN[m][1]}（${MUSN[m][2]}） Lv${toLv(c.mus[m]||0,subNeed).lv}／この7日 ${Math.round((R.mus[m]||0)*10)/10}セット</title>`;
+  const N=`fill="var(--panel)" stroke="var(--sub)" stroke-width="1"`;
+  const pair=(cx,dx,cy,rx,ry,m)=>[-1,1].forEach(s=>g.push(`<ellipse cx="${cx+dx*s}" cy="${cy}" rx="${rx}" ry="${ry}" ${m?at(m):N}>${m?ti(m):""}</ellipse>`));
+  const rect=(x,y,w,h,m,r)=>g.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r||4}" ${m?at(m):N}>${m?ti(m):""}</rect>`);
+  [80,230].forEach((cx,i)=>{
+    g.push(`<circle cx="${cx}" cy="20" r="12" ${N}/>`);rect(cx-5,31,10,9);rect(cx-24,40,48,86,null,10);
+    pair(cx,33,68,8,21);pair(cx,39,106,7,19);pair(cx,12,152,13,31);pair(cx,12,210,9,26);
+    pair(cx,28,47,9,8,"sho");pair(cx,39,105,5.5,15,"fore");
+    if(i===0){rect(cx-20,45,18,18,"chest");rect(cx+2,45,18,18,"chest");rect(cx-12,67,24,42,"abs");pair(cx,33,69,6,15,"bi");pair(cx,12,150,10,26,"quad")}
+    else{rect(cx-20,43,40,36,"back",6);rect(cx-11,82,22,22,"low");pair(cx,33,69,6,15,"tri");pair(cx,11,119,11,10,"glu");pair(cx,12,154,10,23,"ham");pair(cx,12,206,8,20,"calf")}
+    g.push(`<text class="mut" x="${cx}" y="248" text-anchor="middle">${i?"後ろ":"前"}</text>`)});
+  return `<svg class="ch" viewBox="0 0 310 252" role="img" aria-label="筋肉マップ">${g.join("")}</svg>
+  <div class="legend"><span><i class="dot" style="background:var(--soft)"></i>まだ</span><span><i class="dot" style="background:var(--q1)"></i>Lv1〜2</span><span><i class="dot" style="background:var(--q2)"></i>Lv3〜5</span><span><i class="dot" style="background:var(--q3)"></i>Lv6〜9</span><span><i class="dot" style="background:var(--q4)"></i>Lv10〜</span><span>赤い点線＝きのう・きょう使った（回復中）</span></div>`}
+
+/* ================= 専門メモ（記録から自動で出す） ================= */
+function tipsStudy(c){const R=recent(14),a=[],tot=Object.values(R.method).reduce((x,y)=>x+y,0);
+  const act=(R.method.solve||0)+(R.method.recall||0)+(R.method.fix||0);
+  if(tot>=60&&(R.method.read||0)/tot>.5)a.push("この2週間は「読む・まとめる」学習が中心です。教科書を閉じて思い出す、問題を解くといった<b>思い出す練習</b>を半分以上にすると、同じ時間でも定着しやすくなります。");
+  const miss=["ja","ma","en","sc","so"].filter(s=>!R.sub[s]);if(tot>=120&&miss.length&&miss.length<5)a.push("この2週間、<b>"+miss.map(s=>SMAP[s].n).join("・")+"</b>の記録がありません。苦手な教科ほど、短い時間でも回数を多くするのが効果的です。");
+  const weak=Object.keys(c.unit).filter(u=>c.unit[u].und===1).slice(0,4);if(weak.length)a.push("理解度が「まだあやしい」の単元：<b>"+weak.map(u=>{const p=u.split(":");return SMAP[p[0]].n+"「"+uname(p[0],+p[1],+p[2])+"」"}).join("、")+"</b>。解説を読むだけでなく、同じ問題を何も見ずに解き直せるかで確かめよう。");
+  const d7=R.f.slice(-7),days=d7.filter(f=>f.sMin>0).length,m7=d7.reduce((x,f)=>x+f.sMin,0);
+  if(m7>=180&&days<=2)a.push("この7日は"+days+"日にまとめて学習しています。同じ"+m7+"分でも、<b>毎日に分けたほうが記憶に残ります</b>（分散学習）。");
+  if(R.ks.some(k=>(day(k).s||[]).some(e=>e[3]>=90)))a.push("90分以上つづけた記録があります。集中力は長くもたないので、<b>25〜50分ごとに5〜10分の休けい</b>を入れよう。");
+  if(S.grade===3&&tot>0&&!R.ks.some(k=>(day(k).s||[]).some(e=>e[5]===3&&e[0]!=="ot"&&GU[3][e[0]]&&e[1]===ulist(e[0],3).length-1)))a.push("この2週間、<b>1・2年の復習</b>の記録がありません。入試は3年間の内容から出ます。冬休みは、新しい問題集に手を広げるより、解いた問題のまちがい直しと1・2年内容の穴うめが得点につながります。");
+  if(!a.length)a.push(tot?"よいペースです。「解く→まちがい直し→数日後にもう一度」の流れを続けよう。":"学習を記録すると、ここに学び方のアドバイスが出ます。");
+  return a}
+function reviewDue(c){const t=today(),steps={1:"きのう学習。今日もう一度で定着",3:"3日前に学習。2回目の復習どき",7:"1週間前に学習。3回目の復習どき",14:"2週間前に学習。テスト形式で確認"},a=[];
+  for(const u in c.unit){const n=diffD(t,c.unit[u].last),p=u.split(":");if(+p[2]<0)continue;let msg=steps[n];if(!msg&&n>=30)msg=n+"日あいています。忘れる前にもう一度";
+    if(msg)a.push({s:p[0],g:+p[1],u:+p[2],n,msg,und:c.unit[u].und})}
+  return a.sort((x,y)=>(x.und||9)-(y.und||9)||x.n-y.n).slice(0,6)}
+function tipsBody(c){const R=recent(7),a=[],m=R.mus,g=x=>m[x]||0;
+  const push=g("chest")+g("sho")+g("tri"),pull=g("back")+g("bi"),up=push+pull,low=g("quad")+g("glu")+g("ham")+g("calf");
+  if(push>=6&&pull<push/2)a.push("<b>押す種目に対して引く種目が少ない</b>状態です（押す"+Math.round(push)+"／引く"+Math.round(pull)+"セット）。斜め懸垂やチューブローイングを足すと、肩のけが予防と姿勢づくりになります。");
+  if(up>=8&&low<up/2)a.push("上半身にかたよっています。<b>下半身は体でいちばん大きな筋肉</b>です。スクワットやランジを加えると、走る・とぶ力の土台になります。");
+  const y=addD(today(),-1),both=MUS.filter(x=>{const has=k=>(day(k).w||[]).some(e=>EXMAP[e[0]]&&EXMAP[e[0]].p.includes(x[0]));return has(today())&&has(y)});
+  if(both.length)a.push("<b>"+both.map(x=>x[1]).join("・")+"</b>を2日つづけてきたえています。筋肉は休んでいる間に強くなるので、同じ部位は<b>中1〜2日</b>あけよう。");
+  const mv=R.f.reduce((x,f)=>x+f.mvpa,0)/7;if(R.f.some(f=>f.mvpa>0)&&mv<60)a.push("息がはずむ運動は1日平均"+Math.round(mv)+"分です。10代は<b>1日合計60分以上</b>が目安です（世界保健機関）。冬は外に出にくいので、踏み台昇降・なわとび・室内スポーツなど、家や体育館でできる運動を組み合わせよう。");
+  const sd_=R.f.filter(f=>f.sets>0).length;if(sd_===1)a.push("筋トレは<b>週2〜3日</b>が目安です。1回を長くするより、日をあけて回数を増やすほうが伸びます。");
+  if(R.f.some(f=>f.mvpa>0)&&!R.f.some(f=>f.str>0))a.push("この7日、ストレッチの記録がありません。運動後に<b>1部位20〜30秒、反動をつけずに</b>伸ばすと、柔軟性が上がりけがの予防になります。");
+  if(!a.length)a.push(R.f.some(f=>f.mvpa>0)?"バランスよく取り組めています。慣れてきたら回数を1〜2回ふやす、ゆっくり下ろすなど、少しずつ負荷を上げよう。":"運動を記録すると、部位のバランスや休ませ方のアドバイスがここに出ます。");
+  return a}
+function tipsFood(){const R=recent(7),ks=R.ks.filter(k=>dayCalc(k).f.meals>0),a=[];
+  if(!ks.length)return ["食事を記録すると、不足しがちな食品群がここに出ます。"];
+  const adv={1:"朝食に卵・納豆・ヨーグルトのどれかを1品足すと補えます。",2:"牛乳コップ1杯、ヨーグルト、小魚などで補えます。10代は一生でいちばん骨が育つ時期です。",3:"にんじん・ほうれん草・ブロッコリー・トマト・かぼちゃなど、色のこい野菜です。",4:"キャベツ・きゅうり・大根などの野菜と、みかん・りんごなどの果物です。",5:"ごはん・パン・めんは脳と筋肉のエネルギー源です。ぬかずに食べよう。"};
+  [1,2,3,4,5].forEach(n=>{const d=ks.filter(k=>MEALS.some(x=>(day(k).m&&day(k).m[x[0]]||[]).includes(n))).length;
+    if(d/ks.length<.5)a.push("<b>"+FG[n-1][1]+"（"+FG[n-1][2]+"）</b>が"+ks.length+"日中"+d+"日だけです。"+adv[n])});
+  const nb=ks.filter(k=>!dayCalc(k).f.bf).length;if(nb>=2)a.push("朝食の記録がない日が"+nb+"日あります。朝食は体温を上げ、午前の集中力を支えます。<b>主食＋たんぱく質</b>（おにぎりと卵、パンと牛乳など）から始めよう。");
+  const w=mean(ks.map(k=>dayCalc(k).f.water));if(w<5)a.push("水分は1日平均"+w.toFixed(1)+"杯です。<b>のどがかわく前に</b>こまめに飲もう。運動中は15〜20分ごとに一口からコップ半分が目安です。");
+  if(R.f.some(f=>f.sets>=6||f.mvpa>=60))a.push("運動をした日は、終わってから早めに<b>主食＋たんぱく質</b>（おにぎりと牛乳など）をとると、回復と体づくりが進みます。");
+  if(!a.length)a.push("食品群がよくそろっています。この調子で続けよう。");
+  return a}
+function sleepStats(n){const ks=lastDays(n).filter(k=>day(k).sl),o={n:ks.length,ks};if(!ks.length)return o;
+  const du=ks.map(k=>slDur(day(k).sl)),bo=ks.map(k=>bedOff(day(k).sl.b));
+  o.avg=mean(du);o.bed=mean(bo);o.sd=sd(bo);o.sc=ks.filter(k=>day(k).sl.sc).length;o.sleepy=ks.filter(k=>day(k).sl.q===1).length;o.d8=du.filter(x=>x>=8).length;
+  const mid=k=>bedOff(day(k).sl.b)+slDur(day(k).sl)*30,we=ks.filter(k=>[0,6].includes(parse(k).getDay())),wk=ks.filter(k=>![0,6].includes(parse(k).getDay()));
+  if(we.length&&wk.length)o.jet=Math.abs(mean(we.map(mid))-mean(wk.map(mid)))/60;
+  return o}
+function tipsSleep(){const s=sleepStats(14),a=[];if(!s.n)return ["睡眠を記録すると、時間とリズムの分析がここに出ます。"];
+  if(s.avg<8)a.push("平均睡眠は"+s.avg.toFixed(1)+"時間です。中学生の目安は<b>8〜10時間</b>です（厚生労働省 睡眠ガイド）。起きる時刻から逆算して、ねる時刻を15分ずつ早めよう。");
+  if(s.n>=4&&s.sd>45)a.push("ねる時刻が日によって約"+Math.round(s.sd)+"分ばらついています。<b>毎日同じ時刻</b>にねると、ねつきと目覚めがよくなります。");
+  if(s.jet>=1.5)a.push("休日と平日で睡眠の時間帯が"+s.jet.toFixed(1)+"時間ずれています。休日のねだめは体内時計を遅らせます。<b>起きる時刻の差は2時間以内</b>に。");
+  if(s.n>=3&&s.sc/s.n<.5)a.push("ねる前の画面オフは"+s.n+"日中"+s.sc+"日です。画面の光と刺激は眠気を遅らせます。<b>ねる1時間前</b>に終えるのが目安です。");
+  if(s.n>=4&&s.sleepy/s.n>=.5)a.push("「ねむい」目覚めが半分以上です。時間が足りていても続く場合は、ねる前の過ごし方や、朝に光を浴びることを見直してみよう。");
+  if(!a.length)a.push("時間もリズムも安定しています。成長ホルモンは深い眠りの間に多く出るので、今のリズムを守ろう。");
+  return a}
+function tipsLife(){const ks=lastDays(7),a=[],moods=lastDays(5).map(k=>day(k).mood).filter(Boolean);
+  if(moods.length>=3&&moods.filter(m=>m<=2).length>=3)a.push("つらい・いまいちの日が続いています。ひとりでかかえず、<b>家の人、先生、スクールカウンセラーなど話しやすい大人</b>に話してみよう。話すだけでも楽になることがあります。");
+  const rd=ks.reduce((x,k)=>x+(day(k).rd||0),0);if(rd<30)a.push("この7日の読書は"+rd+"分です。<b>1日10分</b>でも、語彙と読解力の土台になります。ねる前の画面を本に置きかえるのもおすすめです。");
+  const dg=ks.filter(k=>(day(k).l||[]).some(x=>LIFEMAP[x].g==="digi")).length,any=ks.filter(k=>(day(k).l||[]).length).length;
+  if(any>=3&&dg/any<.5)a.push("スマホ・ゲームのチェックが少なめです。<b>使う時間と場所を先に決める</b>（例：21時まで、リビングだけ）と守りやすくなります。");
+  if(!a.length)a.push("生活の土台がととのっています。学習や運動の成果は、こうした毎日の習慣の上にのります。");
+  return a}
+
+/* ================= 冬休み ================= */
+const WDAYS=diffD(WIN.to,WIN.from)+1;
+const COLS=["日付","学年","組","番号","名前","レベル","この日のEXP","クエスト達成数","起床","就寝","睡眠時間","目覚め","寝る前の画面オフ","朝の光",
+  "学習合計(分)","国語","数学","英語","理科","社会","実技","その他","学習内容","息がはずむ運動(分)","筋トレ(セット)","ストレッチ(分)","運動内容",
+  "朝食の食品群","昼食の食品群","夕食の食品群","バランス食(回)","水分(杯)","生活チェック","読書(分)","気分","ひとこと日記","出来事","出来事メモ"];
+function rowOf(k,c){const d=day(k),r=dayCalc(k),f=r.f,m=d.m||{},sl=d.sl,fg=x=>(m[x]||[]).slice().sort().join("・");
+  return [k.replace(/-/g,"/"),S.grade?"中"+S.grade:"",S.cls,S.no,S.name,c.main.lv,r.xp.total,r.xp.quest/30,
+    sl?sl.w:"",sl?sl.b:"",sl?slDur(sl).toFixed(1):"",sl?["","ねむい","ふつう","すっきり"][sl.q||2]:"",sl?(sl.sc?"○":"×"):"",sl?(sl.sun?"○":"×"):"",
+    f.sMin,f.sub.ja||0,f.sub.ma||0,f.sub.en||0,f.sub.sc||0,f.sub.so||0,f.sub.ar||0,f.sub.ot||0,
+    (d.s||[]).map(e=>SMAP[e[0]].n+"「"+uname(e[0],e[5]||0,e[1])+"」"+MMAP[e[2]][1]+e[3]+"分"+(e[4]?"（"+UND[e[4]]+"）":"")).join(" / "),
+    f.mvpa,f.sets,f.str,(d.w||[]).map(e=>EXMAP[e[0]].n+e[1]+"×"+e[2]).concat((d.e||[]).map(e=>ACTMAP[e[0]].n+e[1]+"分")).join(" / "),
+    fg("b"),fg("l"),fg("d"),f.bal,f.water,(d.l||[]).map(x=>LIFEMAP[x].n).join(" / "),f.read,d.mood?MOOD[d.mood]:"",d.memo||"",
+    d.ev?(d.ev.t||[]).map(i=>EVT[i]).join(" / "):"",d.ev?d.ev.x||"":""]}
+/* 表計算ソフトに貼り付けられるタブ区切りの文字にする。式として動く文字で始まる文章には ' をつける */
+function tsv(keys,c){const cell=v=>{v=String(v).replace(/[\t\r\n]+/g," ");return /^[=+@]/.test(v)||/^-\D/.test(v)?"'"+v:v};
+  const rows=keys.map(k=>rowOf(k,c).map(cell).join("\t"));if(U.hd)rows.unshift(COLS.join("\t"));return rows.join("\n")}
+const tcell=v=>{v=String(v==null?"":v).replace(/[\t\r\n]+/g," ");return /^[=+@]/.test(v)||/^-\D/.test(v)?"'"+v:v};
+function tsvAll(c){const id=[S.grade?"中"+S.grade:"",S.cls,S.no,S.name],IDH=["学年","組","番号","名前"],L=[],t=today();
+  const keys=Object.keys(S.logs).filter(k=>dayCalc(k).f.any).sort(),sm=summaryOf(c);
+  L.push(["冬休みクエスト 記録データ","",...id,"コピーした日",t.replace(/-/g,"/")]);L.push([]);
+  L.push(["【まとめ】"]);L.push(sm.head);L.push(sm.val);L.push([]);
+  L.push(["【毎日の記録】（"+keys.length+"日分）"]);L.push(COLS);keys.forEach(k=>L.push(rowOf(k,c)));L.push([]);
+  L.push(["【冬休みクエスト】"]);L.push(IDH.concat(["クエスト","内容","結果","目標","達成"]));
+  c.win.forEach(w=>L.push(id.concat([w.q.n,w.q.tg?"冬休み中の学習を合計"+w.t+"分":w.q.d,w.q.t?w.v+w.q.u:(w.done?"できた":""),w.q.t?w.t+w.q.u:"",w.done?"○":""])));L.push([]);
+  L.push(["【目標】"]);L.push(IDH.concat(["期間","項目","レベル","目標","結果","達成","ボーナスEXP"]));
+  if(!S.goals.length)L.push(id.concat(["（目標なし）"]));
+  S.goals.forEach(g=>{const K=GKIND[g.k],P=GPER[g.p],v=goalProg(g,t),ok=goalWins(g)>0;
+    L.push(id.concat([P?P[0]+"（"+short(P[1])+"〜"+short(P[2])+"）":g.p==="week"?"今週":"今月",K[0],P?GLV[g.lv]:"",g.t+K[1],v+K[1],ok?"○":"",ok?(P?P[3][g.lv-1]:100):0]))});L.push([]);
+  L.push(["【新年の目標】"]);L.push(IDH.concat(["新年の目標"]));L.push(id.concat([S.vow||"（未記入）"]));L.push([]);
+  L.push(["【体力測定】"]);L.push(IDH.concat(["日付","種目","記録","単位"]));
+  if(!S.tests.length)L.push(id.concat(["（記録なし）"]));
+  S.tests.forEach(x=>{const tt=TMAP[x[1]];L.push(id.concat([x[0].replace(/-/g,"/"),tt[1],x[2],tt[2]]))});
+  return L.map(r=>r.map(tcell).join("\t")).join("\n")}
+function copyKeys(mode){const t=today(),all=Object.keys(S.logs).filter(k=>dayCalc(k).f.any).sort();
+  return mode==="day"?(dayCalc(cur).f.any?[cur]:[]):mode==="win"?all.filter(k=>k>=WIN.from&&k<=WIN.to):all}
+function copyCard(){const nd=copyKeys("day").length,nw=copyKeys("win").length,na=copyKeys("all").length;
+  const need=[!S.name&&"名前",!S.no&&"番号"].filter(Boolean),opt=[!S.grade&&"学年",!S.cls&&"組"].filter(Boolean),lock=need.length?"disabled":"";
+  const who=`中${S.grade||"?"}年 ${S.cls||"?"}組 ${S.no||"?"}番 ${S.name?esc(S.name):"（名前なし）"}`;
+  return win("スプレッドシートにコピーする","記録を表の形でコピーして、貼り付ける",
+   `<div class="row" style="margin-bottom:8px"><span class="hint">表に入る名前</span><b>${who}</b></div>
+    ${need.length?`<div class="row" style="margin-bottom:8px"><span class="hint" style="color:var(--accent)">先に、いちばん上に <b>${need.join("・")}</b> を入れてください（全部の行に入ります）。</span><button class="btn sm" data-a="toName">入力らんへ</button></div>`:opt.length?`<p class="hint" style="margin:0 0 8px">${opt.join("・")}も入れると、先生が並べかえやすくなります。</p>`:""}
+    <div class="row"><button class="btn go" data-a="tsvAll" ${na&&!lock?"":"disabled"}>すべてのデータをコピーする</button><span class="hint" id="copied3"></span></div>
+    <p class="hint" style="margin-top:6px">名前・番号つきで、<b>まとめ（レベル・合計・バッジ）、毎日の記録（${na}日分）、冬休みクエスト、目標、新年の目標、体力測定</b>をまとめてコピーします。新しいシートのA1をえらんで貼り付けます。</p>
+    <h3 class="h">毎日の記録だけ（1日1行）</h3>
+    <div class="row"><button class="btn" data-a="tsv" data-m="win" ${nw&&!lock?"":"disabled"}>冬休みぜんぶ（${nw}日ぶん）</button><button class="btn" data-a="tsv" data-m="day" ${nd&&!lock?"":"disabled"}>${short(cur)}の1日ぶん</button></div>
+    <div class="row">${chips("hd",[[U.hd?0:1,"1行目に見出しをつける"]],U.hd?0:9).replace('aria-pressed="false"',`aria-pressed="${U.hd?"true":"false"}"`)}<span class="hint" id="copied2"></span></div>
+    <p class="hint" style="margin-top:6px">先生のシート「記録貼り付け用」に、クラス全員の分を下へ続けて貼るとき用です。2人目からは見出しを外します。</p>
+    ${U.tsv?`<p class="hint" style="margin-top:8px">自動でコピーできませんでした。下のわくの中をすべてえらんでコピーしてください。</p><textarea readonly id="tsvbox" aria-label="コピー用の表データ" style="font-size:12px;white-space:pre;overflow:auto">${esc(U.tsv)}</textarea>`:""}`)}
+function morning(){const d=day(cur);if(cur!==today())return "";
+  return win("朝のチェック","起きたらまずここ",d.sl?`<p class="lead" style="margin:0">起床 <b class="num">${d.sl.w}</b>　就寝 <b class="num">${d.sl.b}</b>　睡眠 <b class="num">${slDur(d.sl).toFixed(1)}時間</b></p>`
+    :`<div class="row"><button class="btn go" data-a="wakeNow">いま起きた！ 時刻を記録する</button><span class="hint">ねた時刻もいっしょに入れます</span></div>`)}
+function viewWinter(c){
+  const t=today(),d=day(cur),before=t<WIN.from,after=t>WIN.to,n=before?0:diffD(after?WIN.to:t,WIN.from)+1;
+  const head=before?`冬休みまで あと<b class="num"> ${diffD(WIN.from,t)} </b>日。いまは<b>練習期間</b>です（${short(PRAC.from)}〜${short(PRAC.to)}）`:after?`冬休みは終わりました。${WDAYS}日間おつかれさま！`:`冬休み <b class="num">${n}</b>日目　残り<b class="num"> ${WDAYS-n} </b>日`;
+  const C0=PRAC.from<WIN.from?PRAC.from:WIN.from,days=[];for(let i=0;i<=diffD(WIN.to,C0);i++)days.push(addD(C0,i));
+  const lead=(parse(C0).getDay()+6)%7;
+  const cal=`<div class="cal">${"月火水木金土日".split("").map(w=>`<div class="wd">${w}</div>`).join("")}${"<div></div>".repeat(lead)}${days.map(k=>{const r=dayCalc(k),on=r.f.any,pr=isPrac(k);
+    return (k===WIN.from&&C0<WIN.from?`<div class="sep">ここから冬休み本番（クエスト・目標を数える）</div>`+"<div></div>".repeat((parse(k).getDay()+6)%7):"")+`<button class="${on?"on":""} ${k===cur?"cur":""} ${pr?"pr":""}" data-a="jump" data-d="${k}" ${k>t?"disabled":""} aria-label="${label(k)}${on?" 記録あり":""}"><span class="num">${short(k)}</span><span class="mk">${on?"記":""}</span><span class="x">${on?r.xp.total:""}</span></button>`}).join("")}</div>
+    <p class="hint" style="margin-top:6px">記＝記録した日　数字＝その日のEXP　点線のわく＝練習期間。おすとその日に移動します。</p>`;
+  const mis=c.win.map(w=>{const q=w.q;return `<div class="mis"><div class="gh"><div><strong>${q.n}</strong><div class="hint">${q.tg?"冬休み中の学習を合計"+w.t+"分（"+w.t/60+"時間）":q.d}</div></div>
+      <div class="row">${w.done?'<span class="stamp">達成</span>':""}${q.m?(today()<WIN.from?`<span class="hint">${short(WIN.from)}から</span>`:`<button class="btn sm" data-a="wq" data-k="${q.id}">${S.wq[q.id]?"取り消す":"できた！"}</button>`):q.id==="vow"&&!w.done?'<span class="hint">「新年の目標」のらんに書く</span>':""}</div></div>
+      ${q.t?bar(w.v/w.t*100)+`<div class="barcap"><span class="num">${w.v} / ${w.t}${q.u}</span><span>${w.done?"+150 EXP":"あと "+(w.t-w.v)+q.u}</span></div>`:""}</div>`}).join("");
+  const ev=d.ev||{t:[],x:""};
+  const evF=`<div class="row">${EVT.map((x,i)=>`<button class="chip" data-a="evt" data-i="${i}" aria-pressed="${(ev.t||[]).includes(i)?"true":"false"}">${x}</button>`).join("")}</div>
+    <textarea id="u-evx" data-u="evx" maxlength="200" style="margin-top:8px" aria-label="出来事のメモ" placeholder="例：家族で大そうじ。窓ふきを担当した">${esc(U.evx)}</textarea>
+    <div class="row"><button class="btn go" data-a="saveEv">${ev.x?"メモを直す":"出来事を記録する"}</button></div>`;
+  const tl=Object.keys(S.logs).filter(k=>S.logs[k].ev).sort().reverse().slice(0,8).map(k=>{const e=S.logs[k].ev;return `<tr><td>${label(k)}</td><td style="text-align:left;white-space:normal">${(e.t||[]).map(i=>`<span class="pill">${EVT[i]}</span>`).join(" ")} ${esc(e.x||"")}</td></tr>`}).join("");
+  const vow=`<textarea id="u-vow" data-u="vow" maxlength="200" aria-label="新年の目標" placeholder="例：英語の単語を毎日10こ覚える。部活では県大会に出る">${esc(U.vow)}</textarea><div class="row"><button class="btn go" data-a="saveVow">${S.vow?"目標を直す":"目標を書く"}</button></div>`;
+  return syncCard()+win("冬休みカレンダー",short(WIN.from)+"〜"+short(WIN.to),`<p class="lead">${head}</p>${bar(n/WDAYS*100)}<div style="height:10px"></div>${cal}`)
+   +`<div class="g2"><div class="stack">${morning()}${win(label(cur)+"の出来事","あったこと・感じたことを残す",evF,"k-life")}${copyCard()}${win("新年の目標","冬休みクエストの1つ",vow)}</div>
+   <div class="stack">${win("冬休みクエスト",before?`${short(WIN.from)}から数えます（いまは練習期間）`:`達成 ${c.winN} / ${WQ.length}　1つ150EXP`,(before?`<p class="hint" style="margin-bottom:6px">練習期間の記録は、レベルときょうのクエストにはたまりますが、冬休みクエストには入りません。どんなクエストがあるか、いまのうちに見ておこう。</p>`:"")+mis)}</div></div>`
+   +win("出来事のふりかえり","新しい順",tl?`<div class="tw"><table><tbody>${tl}</tbody></table></div>`:`<p class="hint">出来事を記録すると、冬休みの思い出がここに並びます。</p>`)}
+
+/* ================= 画面 ================= */
+function viewHome(c){
+  const nb=badgeList(c).filter(b=>b[2]).length,x=dayCalc(cur),isT=cur===today();
+  const qs=questsFor(cur).map(q=>{const ok=q[1](x.f);return `<li class="${ok?"done":""}"><span class="mk">済</span><span class="qt">${q[0]}</span><span class="xp">${ok?"達成":"+30 EXP"}</span></li>`}).join("");
+  const one={study:tipsStudy(c)[0],body:tipsBody(c)[0],food:tipsFood()[0],sleep:tipsSleep()[0],life:tipsLife()[0]};
+  const areas=Object.keys(AREAS).map(a=>`<button class="area k-${a}" data-go="${a}"><span class="h"><b>${AREAS[a]} <span class="num">Lv${c.area[a].lv}</span></b><span class="num">${isT?"きょう":short(cur)} +${x.xp[a]}</span></span>${bar(c.area[a].pct)}<p>${one[a].replace(/<[^>]+>/g,"").slice(0,54)}…</p></button>`).join("");
+  const ks=lastDays(14),cols=ks.map(k=>{const r=dayCalc(k).xp;return {l:String(parse(k).getDate()),now:k===cur,u:" EXP",segs:[["k-study",r.study,"学力"],["k-body",r.body,"体力"],["k-food",r.food,"栄養"],["k-life",r.life,"生活"],["k-sleep",r.sleep,"回復"],["k-quest",r.quest,"クエスト"]]}});
+  return `<div class="g2"><div class="stack">
+    ${morning()}
+    ${win("自分の樹","5つの力が葉になり、バッジが実になる",tree(c,nb)+`<div class="mini" style="margin-top:8px"><div><b>${c.streak}</b><span>日連続</span></div><div><b>${c.sum.days}</b><span>記録した日</span></div><div><b>${nb}</b><span>バッジ</span></div></div>`)}
+    ${win(isT?"きょうのクエスト":label(cur)+"のクエスト",`この日の合計 <b class="num">${x.xp.total}</b> EXP`,`<ul class="quests">${qs}</ul>`)}
+  </div><div class="stack">
+    ${win("5つの力","おすと記録と分析の画面へ",`<div class="stack" style="gap:8px">${areas}</div>`)}
+    ${copyCard()}
+    ${win("14日間のEXP",short(ks[0])+"〜"+short(ks[13]),stackChart(cols,130)+`<div class="legend">${Object.keys(AREAS).map(a=>`<span class="k-${a}"><i class="dot"></i>${AREAS[a]}</span>`).join("")}<span class="k-quest"><i class="dot"></i>クエスト</span></div>`)}
+  </div></div>`}
+
+function viewStudy(c){
+  const d=day(cur),x=dayCalc(cur),sj=SMAP[U.subj];
+  const items=(d.s||[]).map((e,i)=>`<li class="c${SMAP[e[0]].c}">${SMAP[e[0]].n}「${uname(e[0],e[5]||0,e[1])}」 ${MMAP[e[2]][1]} ${e[3]}分<button data-a="delS" data-i="${i}" aria-label="この記録を消す">×</button></li>`).join("");
+  const form=`<div class="row">
+      <label class="fl">教科${sel("subj",SUBJ.map(s=>[s.id,s.n]),U.subj,"教科")}</label>
+      <label class="fl">単元・分野${sel("unit",ulist(sj.id,S.grade).map((u,i)=>[i,u]),U.unit,"単元")}</label>
+      <label class="fl">学び方${sel("method",METHOD.map(m=>[m[0],m[1]+(m[2]>1?"（×"+m[2]+"）":"")]),U.method,"学び方")}</label>
+      <label class="fl">時間（分）${numIn("smin",U.smin,600,"学習した分数",5)}</label></div>
+    <div class="row"><span class="hint">理解度</span>${chips("und",[[1,UND[1]],[2,UND[2]],[3,UND[3]]],U.und)}<button class="btn go" data-a="addS">記録する</button></div>
+    <ul class="items">${items}</ul>${S.grade?"":`<p class="hint" style="margin-top:8px">いちばん上で学年をえらぶと、単元がその学年の内容に変わります。</p>`}`;
+  const rad=SUBJ.slice(0,6).map(s=>{const l=toLv(c.subj[s.id]||0,arNeed);return {n:s.n,v:c.subj[s.id]?l.lv+l.pct/100:0,t:"Lv"+l.lv}});
+  const t=today(),w0=weekStart(t),weeks=[];for(let i=7;i>=0;i--)weeks.push(addD(w0,-7*i));
+  const wcols=weeks.map(ws=>{const m={};for(let i=0;i<7;i++){const f=dayCalc(addD(ws,i)).f.sub;for(const s in f)m[s]=(m[s]||0)+f[s]}
+    return {l:short(ws)+"〜",now:ws===w0,u:"分",segs:SUBJ.map(s=>["c"+s.c,m[s.id]||0,s.n])}});
+  const due=reviewDue(c),dueH=due.length?`<div class="tw"><table><tbody>${due.map(r=>`<tr><td><i class="dot c${SMAP[r.s].c}"></i> ${SMAP[r.s].n}「${uname(r.s,r.g,r.u)}」<br><span class="hint">${r.msg}</span></td><td>${r.und===1?'<span class="pill hot">あやしい</span>':""}</td><td>${r.g===S.grade?`<button class="btn sm" data-a="pick" data-s="${r.s}" data-un="${r.u}">これを復習する</button>`:""}</td></tr>`).join("")}</tbody></table></div>`
+    :`<p class="hint">いま復習どきの単元はありません。学習した単元は、1日後・3日後・1週間後・2週間後にここへ出ます。</p>`;
+  let rows="";SUBJ.forEach(s=>{const sl=toLv(c.subj[s.id]||0,arNeed);
+    rows+=`<tr class="sep"><td><i class="dot c${s.c}"></i> ${s.n}</td><td class="num">Lv${sl.lv}</td><td style="width:26%">${bar(sl.pct,"c"+s.c)}</td><td colspan="3"></td></tr>`;
+    ulist(s.id,S.grade).forEach((u,i)=>{const o=c.unit[s.id+":"+S.grade+":"+i],l=toLv(o?o.xp:0,subNeed);
+      rows+=`<tr><td>${u}</td><td class="num">Lv${l.lv}</td><td>${bar(l.pct,"c"+s.c)}</td><td>${o?o.min+"分":"—"}</td><td>${o?(diffD(t,o.last)===0?"きょう":diffD(t,o.last)+"日前"):"—"}</td><td>${o&&o.und?`<span class="pill ${o.und===1?"hot":""}">${UND[o.und]}</span>`:""}</td></tr>`});
+      Object.keys(c.unit).filter(x=>x.split(":")[0]===s.id&&+x.split(":")[1]!==S.grade).sort().forEach(x=>{const p=x.split(":"),o=c.unit[x],l=toLv(o.xp,subNeed);
+      rows+=`<tr><td>${uname(p[0],+p[1],+p[2])}${+p[1]?"":' <span class="pill">共通の単元名</span>'}</td><td class="num">Lv${l.lv}</td><td>${bar(l.pct,"c"+s.c)}</td><td>${o.min}分</td><td>${diffD(t,o.last)===0?"きょう":diffD(t,o.last)+"日前"}</td><td>${o.und?`<span class="pill ${o.und===1?"hot":""}">${UND[o.und]}</span>`:""}</td></tr>`})});
+  const R=recent(14),mt=Object.values(R.method).reduce((a,b)=>a+b,0);
+  const share=mt?`<div class="share">${METHOD.map((m,i)=>R.method[m[0]]?`<i class="c${i+1}" style="flex:${R.method[m[0]]}" title="${m[1]} ${R.method[m[0]]}分"></i>`:"").join("")}</div>
+    <div class="tw"><table><tbody>${METHOD.map((m,i)=>`<tr><td><i class="dot c${i+1}"></i> ${m[1]}</td><td>${R.method[m[0]]||0}分</td><td>${Math.round((R.method[m[0]]||0)/mt*100)}%</td><td>EXP ×${m[2]}</td></tr>`).join("")}</tbody></table></div>`:`<p class="hint">この14日間の学習記録はまだありません。</p>`;
+  return win("学習を記録する",`${label(cur)}　${x.f.sMin}分 / ${x.xp.study} EXP`,form,"k-study")
+   +`<div class="g2">${win("教科べつレベル","5教科＋実技",radar(rad,"k-study"))}${win("週ごとの学習時間","8週間・教科べつ（分）",stackChart(wcols,130)+`<div class="legend">${SUBJ.map(s=>`<span class="c${s.c}"><i class="dot"></i>${s.n}</span>`).join("")}</div>`)}</div>`
+   +win("復習どきの単元","忘れかけたころに思い出すと、記憶が長もちする",dueH)
+   +win("単元ごとの成長","レベル・合計時間・最後に学習した日・理解度",`<div class="tw"><table><thead><tr><th>単元</th><th>Lv</th><th></th><th>合計</th><th>最後</th><th>理解度</th></tr></thead><tbody>${rows}</tbody></table></div>`)
+   +`<div class="g2">${win("学び方の内訳","この14日間",share)}${win("学び方のアドバイス","記録から自動で表示",tips(tipsStudy(c))+`<p class="note">EXPは1日180分ぶんまで。長時間より、毎日つづけて復習するほうが伸びるしくみです。</p>`)}</div>`}
+
+function viewBody(c){
+  const d=day(cur),x=dayCalc(cur),ex=EXMAP[U.ex],ac=ACTMAP[U.act],R=recent(7),un=ex.t==="s"?"秒":"回";
+  const groups=["押す","引く","脚","体幹","全身"];
+  const exSel=`<select id="u-ex" data-u="ex" aria-label="種目">${groups.map(g=>`<optgroup label="${g}">${EX.filter(e=>e.g===g).map(e=>`<option value="${e.id}"${e.id===U.ex?" selected":""}>${e.n}</option>`).join("")}</optgroup>`).join("")}</select>`;
+  const wItems=(d.w||[]).map((e,i)=>`<li class="k-body">${EXMAP[e[0]].n} ${e[1]}セット×${e[2]}${EXMAP[e[0]].t==="s"?"秒":"回"}<button data-a="delW" data-i="${i}" aria-label="この記録を消す">×</button></li>`).join("");
+  const aItems=(d.e||[]).map((e,i)=>`<li class="k-body">${ACTMAP[e[0]].n} ${e[1]}分${ACTMAP[e[0]].soft?"":"（"+INT[e[2]][0]+"）"}<button data-a="delA" data-i="${i}" aria-label="この記録を消す">×</button></li>`).join("");
+  const f1=`<div class="row"><label class="fl">種目${exSel}</label><label class="fl">セット${numIn("sets",U.sets,10,"セット数")}</label><label class="fl">1セットの${un}数${numIn("reps",U.reps,600,un+"数")}</label><button class="btn go" data-a="addW" style="align-self:flex-end">記録する</button></div>
+    <p class="hint" style="margin-top:8px">主に使う：<b>${ex.p.map(m=>MUSN[m][1]+"（"+MUSN[m][2]+"）").join("、")}</b>${ex.s.length?"　補助："+ex.s.map(m=>MUSN[m][1]).join("、"):""}${c.best[ex.id]?"　自己ベスト "+c.best[ex.id]+un:""}</p>
+    <ul class="items">${wItems}</ul>`;
+  const f2=`<div class="row"><label class="fl">種目<select id="u-act" data-u="act" aria-label="運動の種類">${AG.map((g,gi)=>`<optgroup label="${g}">${ACT.filter(a=>a.g===gi&&!a.old).map(a=>`<option value="${a.id}"${a.id===U.act?" selected":""}>${a.n}</option>`).join("")}</optgroup>`).join("")}</select></label><label class="fl">時間（分）${numIn("amin",U.amin,600,"運動した分数",5)}</label><button class="btn go" data-a="addA" style="align-self:flex-end">記録する</button></div>
+    ${ac.soft?"":`<div class="row"><span class="hint">きつさ</span>${chips("inten",INT.map((v,i)=>[i,v[0],v[1]]),U.inten)}<span class="hint">${INT[U.inten][1]}</span></div>`}
+    <p class="hint" style="margin-top:8px">伸びる力：<b>${Object.keys(ac.el).map(e=>EL.find(v=>v[0]===e)[1]).join("、")}</b></p>
+    <ul class="items">${aItems}</ul>`;
+  const t=today(),mrows=MUS.map(m=>{const hot=R.musLast[m[0]]&&diffD(t,R.musLast[m[0]])<=1;return {n:m[1],sub:m[2],xp:c.mus[m[0]]||0,c:"k-body",extra:`<td>${Math.round((R.mus[m[0]]||0)*10)/10}セット</td><td>${hot?'<span class="pill hot">回復中</span>':""}</td>`}});
+  const rad=EL.map(e=>{const l=toLv(c.el[e[0]]||0,subNeed);return {n:e[1],v:c.el[e[0]]?l.lv+l.pct/100:0,t:"Lv"+l.lv}});
+  const mv=R.f.reduce((a,f)=>a+f.mvpa,0),sdays=R.f.filter(f=>f.sets>0).length,sets=R.f.reduce((a,f)=>a+f.sets,0),str=R.f.reduce((a,f)=>a+f.str,0);
+  const kpi=`<div class="kpi"><div><span>息がはずむ運動</span><b>${Math.round(mv/7)}分/日</b><em>目安 60分/日</em></div><div><span>筋トレした日</span><b>${sdays}日</b><em>目安 週2〜3日</em></div><div><span>筋トレ合計</span><b>${sets}セット</b><em>この7日</em></div><div><span>ストレッチ</span><b>${str}分</b><em>この7日</em></div></div>`;
+  const mcols=R.ks.map((k,i)=>({l:WD[parse(k).getDay()],now:k===cur,u:"分",segs:[["k-body",R.f[i].mvpa,"息がはずむ運動"]]}));
+  const bests=EX.filter(e=>c.best[e.id]).map(e=>`<tr><td>${e.n}</td><td>${c.best[e.id]}${e.t==="s"?"秒":"回"}</td></tr>`).join("");
+  const tt=TMAP[U.test],tl=S.tests.filter(v=>v[1]===U.test),tb=tl.length?(tt[3]>0?Math.max:Math.min)(...tl.map(v=>v[2])):null;
+  const test=`<div class="row"><label class="fl">種目${sel("test",TESTS.map(v=>[v[0],v[1]+"（"+v[2]+"）"]),U.test,"測定種目")}</label><label class="fl">記録（${tt[2]}）<input type="number" id="u-tval" data-u="tval" data-n="1" min="0" step="0.1" value="${esc(U.tval)}" aria-label="測定の記録"></label><button class="btn go" data-a="addT" style="align-self:flex-end">記録する</button></div>
+    ${tl.length?`<div class="tw" style="margin-top:8px"><table><thead><tr><th>日付</th><th>記録</th><th></th><th></th></tr></thead><tbody>${tl.slice(-6).reverse().map(v=>`<tr><td>${label(v[0])}</td><td>${v[2]}${tt[2]}</td><td>${v[2]===tb?'<span class="pill hot">自己ベスト</span>':""}</td><td><button class="btn sm" data-a="delT" data-d="${v[0]}" data-v="${v[2]}">消す</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="hint" style="margin-top:8px">新体力テストや部活動の測定を入れると、のびが見えます。</p>`}`;
+  return `<div class="g2">${win("筋トレを記録する",`${label(cur)}　${x.f.sets}セット`,f1,"k-body")}${win("有酸素・スポーツ・柔軟を記録する",`この日の運動 ${x.xp.body} EXP`,f2,"k-body")}</div>`
+   +`<div class="g2">${win("筋肉マップ","部位ごとのレベル",musMap(c,R))}${win("部位べつの成長","レベルとこの7日のセット数（補助は0.5セット）",lvRows(mrows))}</div>`
+   +`<div class="g2">${win("体力の6要素","種目ごとに伸びる力がちがう",radar(rad,"k-body"))}${win("この7日のまとめ","息がはずむ運動の分数",kpi+stackChart(mcols,90))}</div>`
+   +`<div class="g2">${win("自己ベスト","1セットの最高回数・秒数",bests?`<div class="tw"><table><tbody>${bests}</tbody></table></div>`:`<p class="hint">筋トレを記録すると、種目ごとの自己ベストが残ります。</p>`)}${win("測定の記録","新体力テストなど",test)}</div>`
+   +win("トレーニングのアドバイス","記録から自動で表示",tips(tipsBody(c))+`<h3 class="h">冬の運動で気をつけること</h3>${tips(["<b>準備運動は長めに</b>：寒いと体が温まりにくく、けがをしやすい。5〜10分、軽く汗ばむまで動いてから始める。","<b>冬も水分をとる</b>：のどのかわきを感じにくいが、室内でも汗をかいている。運動の前後にコップ1杯。","<b>家で跳ぶ運動</b>：なわとびやジャンプはマットや玄関前など、下の階や家具に気をつけて。","<b>雪道・凍った道</b>：外を走るより転びやすい。暗い時間や凍った日は室内の運動を選ぶ。","<b>スキー・スノーボード・スケート</b>：ヘルメットと手袋をつけ、ひとりで行かない。","<b>雪かき</b>：腰を曲げず、ひざを使って少しずつ。屋根の雪下ろしは大人に任せる。"])}<h3 class="h">基本の進め方</h3>${tips(["<b>回数の目安</b>：正しいフォームで10〜15回できる負荷を2〜3セット。最後の2〜3回がきついくらいがちょうどよい。","<b>少しずつ負荷を上げる</b>：楽に15回をこえたら、回数を増やすより、3秒かけて下ろす・より難しい種目に変える。","<b>順番</b>：大きい筋肉（脚・胸・背中）から先に。体幹は最後。","<b>休み</b>：セット間は1〜2分。同じ部位は中1〜2日あける。"])}
+     <p class="note">成長期は、自分の体重や軽い負荷でフォームを身につけることが最優先です。持ち上げられる最大の重さへの挑戦はしません。痛みがあるときは中止し、先生や家の人に相談してください。運動のEXPは1日300までです。</p>`)}
+
+function viewFood(){
+  const d=day(cur),x=dayCalc(cur),m=d.m||{},ks=lastDays(7),c=LAST;
+  const meals=MEALS.map(me=>{const g=m[me[0]]||[],bal=g.includes(5)&&g.includes(1)&&(g.includes(3)||g.includes(4));
+    return `<div class="meal"><h3>${me[1]}${bal?'<span class="pill hot">バランスよし +8</span>':g.length?'<span class="pill">主食・主菜・野菜でバランス</span>':""}</h3>
+      <div class="row">${FG.map(f=>`<button class="chip" data-a="fg" data-m="${me[0]}" data-g="${f[0]}" aria-pressed="${g.includes(f[0])?"true":"false"}" title="${f[3]}">${f[1]} ${f[2]}</button>`).join("")}</div></div>`}).join("");
+  const water=`<div class="meal"><h3>水分<span class="pill">水・お茶・牛乳。コップ1杯＝約200mL</span></h3><div class="row"><button class="btn" data-a="wt" data-v="-1" aria-label="1杯へらす">−</button><b class="num" style="font-size:20px;min-width:64px;text-align:center">${m.wt||0} 杯</b><button class="btn" data-a="wt" data-v="1" aria-label="1杯ふやす">＋</button><span class="hint">めやす 1日6〜8杯。運動した日は多めに</span></div></div>`;
+  const heat=`<div class="tw"><table class="heat"><thead><tr><th></th>${ks.map(k=>`<th>${parse(k).getDate()}<br>${WD[parse(k).getDay()]}</th>`).join("")}</tr></thead><tbody>${FG.map(f=>`<tr><th style="text-align:left">${f[1]} <span class="hint">${f[3]}</span></th>${ks.map(k=>{const n=MEALS.filter(me=>((day(k).m||{})[me[0]]||[]).includes(f[0])).length;return `<td class="h${n}" title="${short(k)} ${f[1]} ${n}食"><span>${n}</span></td>`}).join("")}</tr>`).join("")}</tbody></table></div><p class="hint" style="margin-top:6px">数字は、その食品群をとった食事の回数（0〜3）。</p>`;
+  const fs=ks.map(k=>dayCalc(k).f),rec=fs.filter(f=>f.meals>0).length;
+  const kpi=`<div class="kpi"><div><span>バランスのよい食事</span><b>${fs.reduce((a,f)=>a+f.bal,0)}回</b><em>この7日</em></div><div><span>朝食を食べた日</span><b>${fs.filter(f=>f.bf).length}日</b><em>記録 ${rec}日中</em></div><div><span>6群そろった日</span><b>${fs.reduce((a,f)=>a+f.g6,0)}日</b><em>この7日</em></div><div><span>水分</span><b>${rec?(fs.reduce((a,f)=>a+f.water,0)/rec).toFixed(1):0}杯/日</b><em>目安 6〜8杯</em></div></div>`;
+  return win("食事を記録する",`${label(cur)}　${x.xp.food} EXP`,`<p class="lead">食べたものにふくまれる食品群をおす。量やカロリーは記録しません。</p>`+meals+water,"k-food")
+   +`<div class="g2">${win("食品群カレンダー","この7日間",heat)}${win("栄養のはたらき別レベル","何をどれだけそろえてきたか",lvRows(NUT.map(n=>({n:n[1],sub:n[2],xp:c.nut[n[0]],c:"k-food"})))+`<div style="margin-top:10px">${kpi}</div>`)}</div>`
+   +win("食事のアドバイス","記録から自動で表示",tips(tipsFood())+`<h3 class="h">基本の考え方</h3>${tips(["<b>主食・主菜・副菜</b>をそろえると、6つの食品群が自然にそろいやすい。","<b>たんぱく質は毎食</b>に分けてとる。筋肉や骨、血液の材料になる。","<b>カルシウムと鉄</b>は成長期に不足しやすい。牛乳・小魚・青菜、赤身の肉や魚・大豆を意識する。"])}
+     <p class="note">この記録は「何をそろえたか」を見るためのものです。食事をへらす目的では使わないでください。食物アレルギーや持病がある人は、家の人や医師の指示を優先してください。</p>`)}
+
+function viewSleep(){
+  const d=day(cur),x=dayCalc(cur),c=LAST,s=sleepStats(14),ks=lastDays(14);
+  const du=slDur({b:U.bed,w:U.wake});
+  const form=`<p class="lead">${label(cur)}の朝に起きた睡眠を記録する。</p>
+    <div class="row"><label class="fl">ねた時刻<input type="time" id="u-bed" data-u="bed" value="${U.bed}"></label><label class="fl">起きた時刻<input type="time" id="u-wake" data-u="wake" value="${U.wake}"></label><span class="num" style="align-self:flex-end;font-size:18px" id="sldur">${du.toFixed(1)}時間</span></div>
+    <div class="row"><span class="hint">目覚め</span>${chips("q",[[3,"すっきり"],[2,"ふつう"],[1,"ねむい"]],U.q)}</div>
+    <div class="row">${chips("sc",[[U.sc?0:1,"ねる1時間前に画面を終えた"]],U.sc?0:9).replace('aria-pressed="false"',`aria-pressed="${U.sc?"true":"false"}"`)}${chips("sun",[[U.sun?0:1,"朝の光を浴びた"]],U.sun?0:9).replace('aria-pressed="false"',`aria-pressed="${U.sun?"true":"false"}"`)}</div>
+    <div class="row"><button class="btn go" data-a="saveSl">${d.sl?"記録を直す":"記録する"}</button>${d.sl?`<button class="btn sm" data-a="delSl">この日の記録を消す</button><span class="hint">記録ずみ：${d.sl.b}〜${d.sl.w}（${slDur(d.sl).toFixed(1)}時間）</span>`:""}</div>`;
+  /* 14日間の睡眠帯グラフ：18時を0として20時〜翌10時を表示 */
+  const X0=44,W=36,T0=120,T1=960,H=170,yy=o=>12+(Math.max(T0,Math.min(T1,o))-T0)/(T1-T0)*H;let g="";
+  [[240,"22:00"],[360,"0:00"],[480,"2:00"],[600,"4:00"],[720,"6:00"],[840,"8:00"]].forEach(v=>g+=`<line x1="${X0}" x2="${X0+W*14}" y1="${yy(v[0])}" y2="${yy(v[0])}" stroke="var(--grid)"/><text class="mut" x="${X0-6}" y="${yy(v[0])+4}" text-anchor="end">${v[1]}</text>`);
+  ks.forEach((k,i)=>{const sl=day(k).sl,cx=X0+W*i+W/2;
+    g+=`<text class="${k===cur?"":"mut"}" x="${cx}" y="${12+H+16}" text-anchor="middle">${parse(k).getDate()}</text><text class="mut" x="${cx}" y="${12+H+29}" text-anchor="middle">${WD[parse(k).getDay()]}</text>`;
+    if(sl){const b=bedOff(sl.b),e=b+slDur(sl)*60,y1=yy(b),y2=yy(e);
+      g+=`<rect x="${cx-9}" y="${y1}" width="18" height="${Math.max(4,y2-y1)}" rx="4" fill="var(--s5)"><title>${short(k)} ${sl.b}〜${sl.w} ${slDur(sl).toFixed(1)}時間</title></rect><text x="${cx}" y="${y1-3}" text-anchor="middle">${slDur(sl).toFixed(1)}</text>`}});
+  const chart=`<svg class="ch" viewBox="0 0 ${X0+W*14+6} ${12+H+34}" role="img" aria-label="14日間の睡眠時間帯">${g}</svg><p class="hint">棒の上がねた時刻、下が起きた時刻。数字は睡眠時間。</p>`;
+  const kpi=s.n?`<div class="kpi"><div><span>平均睡眠</span><b>${s.avg.toFixed(1)}時間</b><em>目安 8〜10時間</em></div><div><span>平均のねる時刻</span><b>${offStr(s.bed)}</b><em>記録 ${s.n}日</em></div><div><span>ねる時刻のばらつき</span><b>±${Math.round(s.sd)}分</b><em>目安 30分以内</em></div><div><span>休日と平日のずれ</span><b>${s.jet==null?"—":s.jet.toFixed(1)+"時間"}</b><em>目安 2時間以内</em></div><div><span>8時間以上の日</span><b>${s.d8}日</b><em>${s.n}日中</em></div></div>`:`<p class="hint">記録するとここに平均やリズムが出ます。</p>`;
+  return win("睡眠を記録する",`${x.xp.sleep} EXP`,form,"k-sleep")
+   +win("14日間の睡眠",short(ks[0])+"〜"+short(ks[13]),chart)
+   +`<div class="g2">${win("リズムの分析","この14日間",kpi)}${win("回復の3つの力","時間・リズム・習慣",lvRows([{n:"睡眠時間",sub:"8〜10時間で最高EXP",xp:c.slp.dur,c:"k-sleep"},{n:"リズム",sub:"いつもの時刻±30分でねる",xp:c.slp.rhy,c:"k-sleep"},{n:"ねる前・朝の習慣",sub:"画面オフと朝の光",xp:c.slp.hab,c:"k-sleep"}]))}</div>`
+   +win("睡眠のアドバイス","記録から自動で表示",tips(tipsSleep())+`<h3 class="h">基本の考え方</h3>${tips(["<b>起きる時刻をそろえる</b>のがリズムづくりの出発点。朝の光で体内時計が合う。","<b>深い眠りの間に</b>成長ホルモンが多く出て、体の回復と、その日学んだことの記憶の整理が進む。","<b>昼寝は15〜20分まで</b>、15時より前に。夕方以降の長い昼寝は夜の眠りを浅くする。"])}
+     <p class="note">ねむれない日が続く、朝どうしても起きられない状態が続くときは、家の人や保健室の先生に相談してください。</p>`)}
+
+function viewLife(){
+  const d=day(cur),x=dayCalc(cur),c=LAST,ks=lastDays(14);
+  const groups=LG.map(g=>{const its=LIFE.filter(i=>i.g===g[0]);return its.length?`<div class="meal"><h3>${g[1]}<span class="pill">${g[2]}</span></h3><div class="row">${its.map(i=>`<button class="chip" data-a="life" data-k="${i.id}" aria-pressed="${(d.l||[]).includes(i.id)?"true":"false"}">${i.n}</button>`).join("")}</div>
+      ${g[0]==="cult"?`<div class="row"><label class="fl">読書（分）${numIn("rd",U.rd,600,"読書した分数",5)}</label><button class="btn" data-a="setRd" style="align-self:flex-end">${d.rd?"読書 "+d.rd+"分を直す":"読書を記録する"}</button>${d.rd?`<button class="btn sm" data-a="delRd" style="align-self:flex-end">消す</button>`:""}</div>`:""}</div>`:""}).join("");
+  const heart=`<div class="meal"><h3>きょうの気分</h3><div class="row">${[5,4,3,2,1].map(v=>`<button class="chip" data-a="mood" data-v="${v}" aria-pressed="${d.mood===v?"true":"false"}">${MOOD[v]}</button>`).join("")}</div></div>
+    <div class="meal"><h3>ひとこと日記<span class="pill">できたこと・気づいたことを1つ</span></h3><textarea id="u-memo" data-u="memo" maxlength="200" aria-label="ひとこと日記" placeholder="例：数学の関数、グラフをかいたら分かった">${esc(U.memo)}</textarea><div class="row"><button class="btn go" data-a="saveMemo">${d.memo?"日記を直す":"日記を書く"}</button><span class="hint">スプレッドシート用にコピーした表には、気分と日記も入ります</span></div></div>`;
+  let g="";const W=36,X0=44;[1,2,3,4,5].forEach(v=>g+=`<line x1="${X0}" x2="${X0+W*14}" y1="${108-v*18}" y2="${108-v*18}" stroke="var(--grid)"/><text class="mut" x="${X0-6}" y="${112-v*18}" text-anchor="end">${MOOD[v]}</text>`);
+  let pts=[];ks.forEach((k,i)=>{const cx=X0+W*i+W/2,mo=day(k).mood;g+=`<text class="mut" x="${cx}" y="126" text-anchor="middle">${parse(k).getDate()}</text>`;if(mo)pts.push([cx,108-mo*18,k,mo])});
+  if(pts.length>1)g+=`<polyline points="${pts.map(p=>p[0]+","+p[1]).join(" ")}" fill="none" stroke="var(--s4)" stroke-width="2" stroke-linejoin="round"/>`;
+  pts.forEach(p=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--s4)" stroke="var(--panel)" stroke-width="2"><title>${short(p[2])} ${MOOD[p[3]]}</title></circle>`);
+  const memos=lastDays(30).reverse().filter(k=>day(k).memo).slice(0,5).map(k=>`<tr><td>${label(k)}</td><td style="text-align:left;white-space:normal">${esc(day(k).memo)}</td></tr>`).join("");
+  return win("生活を記録する",`${label(cur)}　${x.xp.life} EXP`,groups+heart,"k-life")
+   +`<div class="g2">${win("生活の4つの力","チェック1つ8EXP、読書1分1EXP（30分まで）",lvRows(LG.map(v=>({n:v[1],sub:v[2],xp:c.lif[v[0]],c:"k-life"}))))}${win("気分の流れ","この14日間",`<svg class="ch" viewBox="0 0 ${X0+W*14+6} 132" role="img" aria-label="14日間の気分">${g}</svg>`)}</div>`
+   +`<div class="g2">${win("さいきんの日記","新しい順に5つ",memos?`<div class="tw"><table><tbody>${memos}</tbody></table></div>`:`<p class="hint">ひとこと日記を書くと、ここでふりかえれます。</p>`)}${win("生活のアドバイス","記録から自動で表示",tips(tipsLife()))}</div>`}
+
+function summaryText(c){const ks=lastDays(7),fs=ks.map(k=>dayCalc(k).f),sum=g=>Math.round(fs.reduce((a,f)=>a+g(f),0)),s=sleepStats(7);
+  const sub=SUBJ.map(sj=>[sj.n,sum(f=>f.sub[sj.id]||0)]).filter(v=>v[1]).map(v=>v[0]+v[1]+"分").join("、");
+  return `【冬休みクエスト 7日間のまとめ】${S.name?"　"+S.name:""}\n期間：${label(ks[0])}〜${label(ks[6])}\nレベル：${c.main.lv}（合計${c.total}EXP）／連続${c.streak}日／記録${sum(f=>f.any)}日\n学習：${sum(f=>f.sMin)}分${sub?"（"+sub+"）":""}\n運動：息がはずむ運動${sum(f=>f.mvpa)}分、筋トレ${sum(f=>f.sets)}セット、ストレッチ${sum(f=>f.str)}分\n食事：バランスのよい食事${sum(f=>f.bal)}回、6群そろった日${sum(f=>f.g6)}日\n睡眠：${s.n?"平均"+s.avg.toFixed(1)+"時間（記録"+s.n+"日）":"記録なし"}\n生活：チェック${sum(f=>f.life)}回、読書${sum(f=>f.read)}分\n7日間のEXP：${ks.reduce((a,k)=>a+dayCalc(k).xp.total,0)}`}
+function goalStatus(p){const P=GPER[p],t=today(),days=diffD(P[2],P[1])+1;
+  return t<P[1]?[(t<WIN.from?"いまは練習期間。":"")+short(P[1])+"から数えます（あと"+diffD(P[1],t)+"日）",0]:t>P[2]?["終了しました",2]:["残り"+(diffD(P[2],t)+1)+"日",1]}
+function viewGoal(c){
+  const t=today();
+  const list=S.goals.length?S.goals.map((g,i)=>{const K=GKIND[g.k],v=goalProg(g,t),ok=v>=g.t;
+    if(!GPER[g.p]){const p=periodOf(t,g.p),w=goalWins(g);
+      return `<div class="goal"><div class="gh"><div><strong>${g.p==="week"?"今週":"今月"}：${K[0]} ${g.t}${K[1]}</strong><div class="hint">前の版の目標　これまでに${w}回達成</div></div>
+      <div class="row">${ok?'<span class="stamp">達成</span>':""}<button class="btn sm" data-a="delG" data-i="${i}">やめる</button></div></div>${bar(v/g.t*100)}
+      <div class="barcap"><span class="num">${v} / ${g.t}${K[1]}</span><span>${ok?"達成！ +100 EXP":"あと "+(g.t-v)+K[1]}</span></div></div>`}
+    const P=GPER[g.p],st=goalStatus(g.p),bonus=P[3][g.lv-1];
+    return `<div class="goal"><div class="gh"><div><strong>${P[0]}：${K[0]} ${g.t}${K[1]}</strong> <span class="pill ${g.lv===3?"hot":""}">${GLV[g.lv]}</span>
+      <div class="hint">${short(P[1])}〜${short(P[2])}（${diffD(P[2],P[1])+1}日間）　${st[0]}</div></div>
+      <div class="row">${ok?'<span class="stamp">達成</span>':""}<button class="btn sm" data-a="delG" data-i="${i}">やめる</button></div></div>${bar(v/g.t*100)}
+      <div class="barcap"><span class="num">${v} / ${g.t}${K[1]}</span><span>${ok?"達成！ +"+bonus+" EXP":st[1]===2?"あと "+(g.t-v)+K[1]+"でした":"あと "+(g.t-v)+K[1]+"　達成で +"+bonus+" EXP"}</span></div></div>`}).join("")
+    :`<p class="hint">まだ目標がありません。右の「おすすめの3つをまとめて立てる」か、期間・項目・レベルをえらんで立てよう。</p>`;
+  const P=GPER[U.gp],days=diffD(P[2],P[1])+1,K=GKIND[U.gk],dup=S.goals.some(g=>g.k===U.gk&&g.p===U.gp),full=S.goals.length>=6;
+  const groups=["学習","運動","食事","睡眠","生活"];
+  const kSel=`<select id="u-gk" data-u="gk" aria-label="目標の項目">${groups.map(gr=>`<optgroup label="${gr}">${Object.keys(GKIND).filter(k=>GKIND[k][4]===gr).map(k=>`<option value="${k}"${k===U.gk?" selected":""}>${GKIND[k][0]}</option>`).join("")}</optgroup>`).join("")}</select>`;
+  const lvBtns=[1,2,3].map(lv=>{const tg=goalTarget(U.gk,lv,U.gp),per=K[1]==="分"?"1日 約"+Math.ceil(tg/days)+"分":K[1]==="日"?days+"日のうち"+tg+"日":"1日 約"+(Math.round(tg/days*10)/10)+K[1];
+    return `<button class="btn ${lv===2?"go":""}" data-a="addG" data-lv="${lv}" ${dup||full?"disabled":""} style="flex:1;min-width:120px;text-align:center"><span style="font-size:12px">${GLV[lv]}</span><br><b class="num" style="font-size:18px">${tg}${K[1]}</b><br><span style="font-size:11px">${per}</span><br><span style="font-size:12px">達成で +${P[3][lv-1]}EXP</span></button>`}).join("");
+  const make=`<h3 class="h" style="margin-top:0">1. 期間をえらぶ</h3><div class="row">${Object.keys(GPER).map(p=>`<button class="chip" data-a="gp" data-p="${p}" aria-pressed="${U.gp===p?"true":"false"}">${GPER[p][0]}（${short(GPER[p][1])}〜${short(GPER[p][2])}）</button>`).join("")}</div>
+    <h3 class="h">2. 項目をえらぶ</h3><div class="row">${kSel}</div>
+    <h3 class="h">3. レベルをおす（おすと目標になる）</h3><div class="row">${lvBtns}</div>
+    <p class="hint" style="margin-top:6px">${full?"目標は6つまでです。":dup?"この期間・この項目の目標はもう立てています。":"迷ったら「ふつう」。数は冬休みの日数"+(K[0]==="学習時間"&&S.grade?"と学年":"")+"に合わせてあります。"}</p>
+    <div class="row" style="margin-top:12px;border-top:2px dotted var(--sub);padding-top:12px"><button class="btn" data-a="goalSet" ${full?"disabled":""}>おすすめの3つをまとめて立てる</button><span class="hint">冬休み全体・ふつう：学習時間、息がはずむ運動、8時間以上ねた日</span></div>`;
+  const rules=tips(["学習：1分2EXP×学び方の倍率（1日180分ぶんまで）","運動：筋トレ1セット8EXP、有酸素などは1分1.5〜2.5EXP（1日300EXPまで）","食事：食品群1つ4EXP、バランスのよい食事＋8、水分1杯2EXP、6群そろうと＋14","睡眠：8〜10時間で50EXP、画面オフ＋10、朝の光＋5、いつもの時刻でねると＋10","生活：チェック1つ8EXP、読書1分1EXP、日記10EXP、気分の記録5EXP","きょうのクエスト：1つ30EXP","目標の達成：冬休み全体 100・150・200EXP、年内 60・90・120EXP、年明け 80・120・160EXP（やさしい・ふつう・チャレンジ）","冬休みクエスト：1つ150EXP"]);
+  return `<div class="g2">${win("いまの目標",`${S.goals.length} / 6`,list)}${win("目標を立てる","3ステップ",make)}</div>`
+   +win("バッジ","手に入れると、樹に赤い実がなる",`<div class="badges">${badgeList(c).map(b=>`<div class="bd ${b[2]?"on":""}"><b>${b[2]?b[0]:"？？？"}</b><span>${b[1]}</span></div>`).join("")}</div>`)
+   +`<div class="g2">${win("7日間のまとめ","先生や家の人に見せるとき用",`<pre style="white-space:pre-wrap;font:inherit;font-size:13px;margin:0 0 10px">${esc(summaryText(c))}</pre><div class="row"><button class="btn" data-a="copy">まとめをコピーする</button><span class="hint" id="copied"></span></div>`)}
+   ${win("EXPのルール","",rules+`<div class="row" style="margin-top:14px">${confirmReset?`<span>すべての記録が消えます。もとに戻せません。</span><button class="btn red" data-a="resetYes">本当に消す</button><button class="btn" data-a="resetNo">やめる</button>`:`<button class="btn sm red" data-a="reset">記録をすべて消して最初から</button>`}</div>`)}</div>`}
+
+/* ================= きょうの記録（かんたん） ================= */
+const EZ_BED=[["21:00","21:00"],["21:30","21:30"],["22:00","22:00"],["22:30","22:30"],["23:00","23:00"],["23:30","23:30"],["00:00","0:00"],["00:30","0:30より後"]];
+const EZ_WAKE=[["05:30","5:30"],["06:00","6:00"],["06:30","6:30"],["07:00","7:00"],["07:30","7:30"],["08:00","8:00"],["08:30","8:30"],["09:00","9:00より後"]];
+const EZ_SUB=[["ja","国語"],["ma","数学"],["en","英語"],["sc","理科"],["so","社会"],["ar","実技"],["ot","その他"]];
+const EZ_ACT=[["bad","バドミントン・部活"],["muscle","筋トレ"],["rope","なわとび"],["step","踏み台昇降"],["snow","雪かき"],["ski","スキー・スケート"],["walk","散歩・ウォーキング"],["str","ストレッチ"],["other","その他の運動"]];
+const EZ_FOOD=[["main","主食","ごはん・パン・めん",[5]],["dish","主菜","肉・魚・卵・大豆",[1]],["veg","野菜・くだもの","",[3,4]],["milk","牛乳・乳製品","",[2]]];
+const EZ_LIFE=[["help","お手伝い"],["prep","明日の準備"],["screen","スマホ・ゲームの時間を守った"],["greet","自分からあいさつ"],["tidy","整理整頓"]];
+function ezSec(n,title,done,body,cls,gt){return `<section class="win ${cls}"><h2><span style="font-family:var(--f-display);font-size:17px;color:var(--ink);letter-spacing:.04em">${n}　${title}</span>${done?'<span class="pill hot">記録ずみ</span>':'<span class="pill">まだ</span>'}</h2>${body}${gt?`<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-go="${gt}">${title}をくわしく入力する →</button></div>`:""}</section>`}
+function viewEasy(c){
+  const d=day(cur),x=dayCalc(cur),m=d.m||{},isT=cur===today();
+  const done=[!!d.sl,!!(d.s||[]).length,!!((d.e||[]).length||(d.w||[]).length),MEALS.some(me=>(m[me[0]]||[]).length),!!((d.l||[]).length||d.rd||d.mood),!!(d.memo||d.ev)];
+  const nd=done.filter(Boolean).length;
+  const qs=questsFor(cur).map(q=>{const ok=q[1](x.f);return `<li class="${ok?"done":""}"><span class="mk">済</span><span class="qt">${q[0]}</span><span class="xp">${ok?"達成":"+30"}</span></li>`}).join("");
+  const pr=isPrac(cur)?`<section class="win" style="border-style:dashed"><h2>いまは練習期間<span>${short(PRAC.from)}〜${short(PRAC.to)}</span></h2>
+    <p class="lead" style="margin:0">記録のしかたに慣れよう。記録するとEXPがたまり、レベルときょうのクエストは今から進みます。<b>冬休みクエストと目標は${short(WIN.from)}から</b>数えます。</p></section>`:"";
+  const top=pr+`<section class="win"><h2>${isT?"きょう":label(cur)}の記録<span>この日 <b class="num">${x.xp.total}</b> EXP</span></h2>
+    <div class="row" style="gap:10px;align-items:center"><b class="num" style="font-size:26px">${nd} / 6</b><div style="flex:1;min-width:120px">${bar(nd/6*100)}</div></div>
+    <p class="hint" style="margin-top:6px">上から順に、あてはまるボタンをおすだけ。おしたらすぐ保存されます。まちがえたら、もう一度おすと取り消せます。</p>
+    <h3 class="h">きょうのクエスト</h3><ul class="quests">${qs}</ul></section>`;
+  /* 1 睡眠 */
+  const sb=d.sl?d.sl.b:U.ezb,sw=d.sl?d.sl.w:U.ezw;
+  const s1=`<p class="lead">ねた時刻</p><div class="row">${EZ_BED.map(v=>`<button class="chip" data-a="ezsl" data-k="b" data-v="${v[0]}" aria-pressed="${sb===v[0]}">${v[1]}</button>`).join("")}</div>
+    <p class="lead" style="margin-top:10px">起きた時刻</p><div class="row">${EZ_WAKE.map(v=>`<button class="chip" data-a="ezsl" data-k="w" data-v="${v[0]}" aria-pressed="${sw===v[0]}">${v[1]}</button>`).join("")}</div>
+    <p class="hint" style="margin-top:8px">${d.sl?"睡眠 <b>"+slDur(d.sl).toFixed(1)+"時間</b>"+(slDur(d.sl)>=8?"　よくねむれた！":""):sb||sw?"もう一つの時刻もえらぼう":"いちばん近い時刻をえらぶ。ぴったりの時刻は「くわしい記録」の睡眠で入れられます。"}</p>`;
+  /* 2 学習 */
+  const s2=`<p class="lead">① 教科をえらぶ　② 時間をおすと記録</p><div class="row">${EZ_SUB.map(v=>`<button class="chip" data-a="ezsub" data-v="${v[0]}" aria-pressed="${U.ezs===v[0]}">${v[1]}</button>`).join("")}</div>
+    <div class="row" style="margin-top:8px">${[15,30,45,60,90].map(n=>`<button class="btn" data-a="ezS" data-v="${n}">${n}分</button>`).join("")}</div>
+    <ul class="items">${(d.s||[]).map((e,i)=>`<li class="c${SMAP[e[0]].c}">${SMAP[e[0]].n} ${e[3]}分<button data-a="delS" data-i="${i}" aria-label="この記録を消す">×</button></li>`).join("")}</ul>
+    ${(d.s||[]).length?`<p class="hint" style="margin-top:6px">合計 ${x.f.sMin}分。単元まで記録すると、くわしい成長グラフが見られます（くわしい記録の学習）。</p>`:""}`;
+  /* 3 運動 */
+  const s3=`<p class="lead">① 運動をえらぶ　② 時間をおすと記録</p><div class="row">${EZ_ACT.map(v=>`<button class="chip" data-a="ezact" data-v="${v[0]}" aria-pressed="${U.eza===v[0]}">${v[1]}</button>`).join("")}</div>
+    <div class="row" style="margin-top:8px">${[10,20,30,60,90].map(n=>`<button class="btn" data-a="ezA" data-v="${n}">${n}分</button>`).join("")}</div>
+    <ul class="items">${(d.e||[]).map((e,i)=>`<li class="k-body">${ACTMAP[e[0]].n} ${e[1]}分<button data-a="delA" data-i="${i}" aria-label="この記録を消す">×</button></li>`).join("")}${(d.w||[]).map(e=>`<li class="k-body">${EXMAP[e[0]].n} ${e[1]}セット</li>`).join("")}</ul>`;
+  /* 4 食事 */
+  const s4=MEALS.map(me=>{const g=m[me[0]]||[];return `<div class="meal"><h3>${me[1]}</h3><div class="row">${EZ_FOOD.map(f=>`<button class="chip" data-a="ezf" data-m="${me[0]}" data-k="${f[0]}" aria-pressed="${f[3].every(n=>g.includes(n))}">${f[1]}${f[2]?`<span style="font-size:11px">（${f[2]}）</span>`:""}</button>`).join("")}</div></div>`}).join("")
+    +`<div class="meal"><h3>水分（コップの数）</h3><div class="row"><button class="btn" data-a="wt" data-v="-1" aria-label="1杯へらす">−</button><b class="num" style="font-size:20px;min-width:60px;text-align:center">${m.wt||0}杯</b><button class="btn" data-a="wt" data-v="1" aria-label="1杯ふやす">＋</button></div></div>`;
+  /* 5 生活 */
+  const s5=`<p class="lead">できたことをおす</p><div class="row">${EZ_LIFE.map(v=>`<button class="chip" data-a="life" data-k="${v[0]}" aria-pressed="${(d.l||[]).includes(v[0])}">${v[1]}</button>`).join("")}<button class="chip" data-a="ezrd" aria-pressed="${!!d.rd}">読書${d.rd?" "+d.rd+"分":"（10分）"}</button></div>
+    <p class="lead" style="margin-top:10px">きょうの気分</p><div class="row">${[5,4,3,2,1].map(v=>`<button class="chip" data-a="mood" data-v="${v}" aria-pressed="${d.mood===v}">${MOOD[v]}</button>`).join("")}</div>`;
+  /* 6 ひとこと */
+  const s6=`<p class="lead">きょうあったこと・できたことを1つ（書かなくてもよい）</p><textarea id="u-memo" data-u="memo" maxlength="200" aria-label="ひとこと日記" placeholder="例：家族で初詣に行った。数学の宿題が半分終わった">${esc(U.memo)}</textarea>
+    <div class="row"><button class="btn go" data-a="saveMemo">${d.memo?"直して保存":"保存する"}</button><span class="hint">日記はスプレッドシート用にコピーした表にも入ります</span></div>`;
+  const sc=SYNC_URL&&!S.syncOn?`<section class="win"><h2>先生のスプレッドシートとつなごう</h2><p class="lead">冬休みタブで1回つなぐと、記録が自動で先生に届きます。</p><button class="btn go" data-go="winter">つなぎ方を見る</button></section>`:"";
+  return sc+top+ezSec("1","睡眠",done[0],s1,"k-sleep","sleep")+ezSec("2","学習",done[1],s2,"k-study","study")+ezSec("3","運動",done[2],s3,"k-body","body")+ezSec("4","食事",done[3],s4,"k-food","food")+ezSec("5","生活",done[4],s5,"k-life","life")+ezSec("6","ひとこと",done[5],s6,"")
+    +(nd===6?`<section class="win" style="text-align:center"><h2 style="justify-content:center">${isT?"きょう":label(cur)}の記録 コンプリート！</h2><p class="hint">冬休みタブの「スプレッドシートにコピーする」で提出用にコピーできます。</p></section>`:"")}
+
+/* ================= 描画と操作 ================= */
+let LAST=null;
+function syncU(){const d=day(cur);U.ezb=U.ezw="";if(d.sl){U.bed=d.sl.b;U.wake=d.sl.w;U.q=d.sl.q||2;U.sc=d.sl.sc?1:0;U.sun=d.sl.sun?1:0}else{U.sc=0;U.sun=0;U.q=2}U.memo=d.memo||"";if(d.rd)U.rd=d.rd;U.evx=d.ev?d.ev.x||"":"";U.vow=S.vow||""}
+function renderAll(){
+  const c=LAST=calc(),isT=cur===today();
+  document.getElementById("lv").textContent=c.main.lv;
+  document.getElementById("ttl").textContent=TITLES.filter(t=>c.main.lv>=t[0]).pop()[1];
+  const xb=document.getElementById("xpbar");xb.firstElementChild.style.width=c.main.pct+"%";xb.setAttribute("aria-valuenow",Math.round(c.main.pct));
+  document.getElementById("xpnow").textContent="合計 "+c.total+" EXP";
+  document.getElementById("xpnext").textContent="次のレベルまで "+Math.ceil(c.main.need-c.main.into);
+  const n=document.getElementById("pname");if(document.activeElement!==n)n.value=S.name;
+  const pg=document.getElementById("pgrade");if(document.activeElement!==pg)pg.value=String(S.grade);
+  const no=document.getElementById("pno");if(document.activeElement!==no)no.value=S.no;
+  const pc=document.getElementById("pcls");if(document.activeElement!==pc)pc.value=S.cls;
+  document.getElementById("dlabel").textContent=(isT?"きょう ":"")+label(cur)+(isPrac(cur)?" 練習":"");document.getElementById("dnext").disabled=isT;
+  const tb=t=>`<button role="tab" data-tab="${t[0]}" aria-selected="${t[0]===tab?"true":"false"}">${AREAS[t[0]]?`<i class="dot k-${t[0]}"></i>`:""}${t[1]}</button>`,det=TABS.slice(MAINT),open=more||det.some(t=>t[0]===tab);
+  showSync();
+  document.querySelectorAll("#modesw [data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===S.mode?"true":"false"));
+  if(S.mode==="full"){const T={};TABS.forEach(t=>T[t[0]]=t);
+    document.getElementById("tabs").innerHTML=[["home","ホーム"],T.winter,T.study,T.body,T.food,T.sleep,T.life,T.goal,["rec","かんたん記録"]].map(tb).join("")}
+  else document.getElementById("tabs").innerHTML=TABS.slice(0,MAINT).map(tb).join("")+`<button data-tab="__more" aria-expanded="${open}">${open?"くわしい記録 ▲":"くわしい記録 ▼"}</button>`+(open?`<div class="row" style="flex-basis:100%;gap:6px">${det.map(tb).join("")}</div>`:"");
+  const v=document.getElementById("view"),fid=document.activeElement&&document.activeElement.id;
+  v.innerHTML=tab==="rec"?viewEasy(c):tab==="winter"?viewWinter(c):tab==="study"?viewStudy(c):tab==="body"?viewBody(c):tab==="food"?viewFood():tab==="sleep"?viewSleep():tab==="life"?viewLife():tab==="goal"?viewGoal(c):viewHome(c);
+  if(fid&&fid.slice(0,2)==="u-"){const e=document.getElementById(fid);if(e)e.focus()}
+}
+function go(t){tab=TABS.some(x=>x[0]===t)?t:"rec";confirmReset=false;try{if(location.hash.slice(1)!==tab)location.hash=tab}catch(e){}renderAll();}
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==tab&&TABS.some(x=>x[0]===h)){tab=h;renderAll()}});
+document.getElementById("modesw").addEventListener("click",e=>{const b=e.target.closest("[data-mode]");if(!b||!loaded||b.dataset.mode===S.mode)return;
+  S.mode=b.dataset.mode;more=false;tab=S.mode==="full"?"home":"rec";touch();go(tab);say(S.mode==="full"?"くわしく記録するモードにした。\n学習・運動・食事・睡眠・生活のタブから入力しよう":"かんたん記録モードにした。\n「きょうの記録」のボタンをおすだけでOK")});
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.tab==="__more"){more=!(more||TABS.slice(MAINT).some(t=>t[0]===tab));if(!more&&TABS.slice(MAINT).some(t=>t[0]===tab))tab="rec";return renderAll()}go(b.dataset.tab)});
+document.getElementById("dprev").addEventListener("click",()=>{cur=addD(cur,-1);syncU();renderAll()});
+document.getElementById("dnext").addEventListener("click",()=>{if(cur<today()){cur=addD(cur,1);syncU();renderAll()}});
+document.getElementById("pname").addEventListener("change",e=>{if(!loaded)return;S.name=e.target.value.trim().slice(0,12);touch();renderAll()});
+document.getElementById("pgrade").addEventListener("change",e=>{if(!loaded||S.syncOn&&+e.target.value!==S.grade){e.target.value=String(S.grade);if(loaded)say("同期中は学年を変えられません。冬休みタブで同期をやめてから変えてください");return}S.grade=+e.target.value||0;U.unit=0;touch();renderAll();if(S.grade)say(GRADE[S.grade]+"の学習内容に切りかえた！")});
+["pname","pno"].forEach(id=>document.getElementById(id).addEventListener("input",e=>{if(!loaded||S.syncOn)return;
+  if(id==="pname")S.name=e.target.value.trim().slice(0,12);else S.no=e.target.value.replace(/[^0-9]/g,"").slice(0,3);touch();
+  if(tab==="winter"){const v=document.getElementById("view"),y=window.scrollY;v.innerHTML=viewWinter(LAST);window.scrollTo(0,y)}}));
+document.getElementById("pcls").addEventListener("change",e=>{if(!loaded)return;const v=e.target.value.replace(/[^0-9A-Za-z]/g,"").slice(0,2);if(S.syncOn&&v!==S.cls){e.target.value=S.cls;return say("同期中は組を変えられません。冬休みタブで同期をやめてから変えてください")}S.cls=v;e.target.value=v;touch();renderAll()});
+document.getElementById("pno").addEventListener("change",e=>{if(!loaded)return;if(S.syncOn&&e.target.value!==S.no){e.target.value=S.no;return say("同期中は番号を変えられません。冬休みタブで同期をやめてから変えてください")}S.no=e.target.value.replace(/[^0-9]/g,"").slice(0,3);e.target.value=S.no;touch();renderAll()});
+const view=document.getElementById("view");
+function onU(e){const el=e.target.closest("[data-u]");if(!el)return;const k=el.dataset.u;U[k]=el.dataset.n?(el.value===""?"":+el.value):el.value;
+  if(e.type!=="change")return;
+  if(k==="subj"){U.unit=0;renderAll()}else if(k==="ex"){U.reps=EXMAP[U.ex].t==="s"?30:10;renderAll()}else if(k==="act"||k==="test"||k==="gk")renderAll();
+  else if(k==="unit")U.unit=+U.unit;
+  else if(k==="bed"||k==="wake"){const s=document.getElementById("sldur");if(s&&TRE.test(U.bed)&&TRE.test(U.wake))s.textContent=slDur({b:U.bed,w:U.wake}).toFixed(1)+"時間"}}
+view.addEventListener("input",onU);view.addEventListener("change",onU);
+const pos=(v,max)=>{v=Math.round(+v);return v>=1?Math.min(v,max):0};
+view.addEventListener("click",async e=>{
+  const gt=e.target.closest("[data-go]");if(gt)return go(gt.dataset.go);
+  const st=e.target.closest("[data-set]");if(st){U[st.dataset.set]=+st.dataset.v;return renderAll()}
+  const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a,k=cur;
+  if(a==="addS"){const v=pos(U.smin,600);if(!v)return say("時間を1分以上で入れてください");const s=SMAP[U.subj],ul=ulist(s.id,S.grade),u=Math.min(+U.unit,ul.length-1);
+    act(k,d=>(d.s=d.s||[]).push([s.id,u,U.method,v,+U.und||0,S.grade]),s.n+"「"+ul[u]+"」を"+v+"分 学習した！")}
+  else if(a==="delS")act(k,d=>d.s.splice(+b.dataset.i,1));
+  else if(a==="pick"){U.subj=b.dataset.s;U.unit=+b.dataset.un;U.method="recall";renderAll();const f=document.getElementById("u-smin");if(f){f.focus();f.scrollIntoView({block:"center"})}}
+  else if(a==="addW"){const s=pos(U.sets,10),r=pos(U.reps,600),ex=EXMAP[U.ex];if(!s||!r)return say("セット数と回数を1以上で入れてください");
+    act(k,d=>(d.w=d.w||[]).push([ex.id,s,r]),ex.n+" "+s+"セット！ "+ex.p.map(m=>MUSN[m][1]).join("・")+"をきたえた。")}
+  else if(a==="delW")act(k,d=>d.w.splice(+b.dataset.i,1));
+  else if(a==="addA"){const v=pos(U.amin,600),ac=ACTMAP[U.act];if(!v)return say("時間を1分以上で入れてください");
+    act(k,d=>(d.e=d.e||[]).push([ac.id,v,ac.soft?0:+U.inten]),ac.n+"を"+v+"分 がんばった！")}
+  else if(a==="delA")act(k,d=>d.e.splice(+b.dataset.i,1));
+  else if(a==="fg"){const me=b.dataset.m,g=+b.dataset.g;act(k,d=>{d.m=d.m||{};const arr=d.m[me]=d.m[me]||[],i=arr.indexOf(g);i<0?arr.push(g):arr.splice(i,1)},FG[g-1][2]+"を食べた！")}
+  else if(a==="wt"){const dv=+b.dataset.v;act(k,d=>{d.m=d.m||{};d.m.wt=Math.max(0,Math.min(20,(d.m.wt||0)+dv))},"水分をとった！")}
+  else if(a==="saveSl"){if(!TRE.test(U.bed)||!TRE.test(U.wake))return say("ねた時刻と起きた時刻を入れてください");const du=slDur({b:U.bed,w:U.wake});if(du<1||du>16)return say("時刻を確かめてください（睡眠が"+du.toFixed(1)+"時間になります）");
+    act(k,d=>{d.sl={b:U.bed,w:U.wake,q:+U.q||2,sc:U.sc?1:0,sun:U.sun?1:0}},du.toFixed(1)+"時間 ねむった！")}
+  else if(a==="delSl")act(k,d=>{delete d.sl});
+  else if(a==="life"){const id=b.dataset.k;act(k,d=>{d.l=d.l||[];const i=d.l.indexOf(id);i<0?d.l.push(id):d.l.splice(i,1)},LIFEMAP[id].n+"！")}
+  else if(a==="setRd"){const v=pos(U.rd,600);if(!v)return say("読書の時間を1分以上で入れてください");act(k,d=>{d.rd=v},"読書を"+v+"分！")}
+  else if(a==="delRd")act(k,d=>{delete d.rd});
+  else if(a==="mood"){const v=+b.dataset.v;act(k,d=>{d.mood=d.mood===v?0:v},"気分を記録した。")}
+  else if(a==="saveMemo"){const t=String(U.memo||"").trim().slice(0,200);act(k,d=>{d.memo=t},t?"日記を書いた！":"")}
+  else if(a==="addT"){const v=+U.tval;if(!(v>0))return say("記録を数字で入れてください");const tt=TMAP[U.test],old=S.tests.filter(x=>x[1]===U.test).map(x=>x[2]);
+    const pb=old.length&&(tt[3]>0?v>Math.max(...old):v<Math.min(...old));act(null,()=>{S.tests.push([cur,U.test,v]);S.tests.sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:0)});U.tval="";renderAll();say(tt[1]+" "+v+tt[2]+" を記録した。"+(pb?"\n自己ベスト更新！":""),pb)}
+  else if(a==="delT"){act(null,()=>{const i=S.tests.findIndex(x=>x[0]===b.dataset.d&&x[1]===U.test&&x[2]===+b.dataset.v);if(i>=0)S.tests.splice(i,1)})}
+  else if(a==="gp"){U.gp=b.dataset.p;renderAll()}
+  else if(a==="addG"){const lv=+b.dataset.lv;if(S.goals.length>=6||S.goals.some(g=>g.k===U.gk&&g.p===U.gp))return;const tg=goalTarget(U.gk,lv,U.gp);
+    act(null,()=>S.goals.push({k:U.gk,p:U.gp,lv,t:tg,c:today()}));say(GPER[U.gp][0]+"の目標「"+GKIND[U.gk][0]+" "+tg+GKIND[U.gk][1]+"」を立てた！")}
+  else if(a==="goalSet"){const add=["sMin","mvpa","sl8"].filter(k=>!S.goals.some(g=>g.k===k&&g.p==="all")).slice(0,6-S.goals.length);
+    if(!add.length)return say("おすすめの目標はもう立てています");act(null,()=>add.forEach(k=>S.goals.push({k,p:"all",lv:2,t:goalTarget(k,2,"all"),c:today()})));say("おすすめの目標を"+add.length+"つ立てた！")}
+  else if(a==="delG")act(null,()=>S.goals.splice(+b.dataset.i,1));
+  else if(a==="copy"){const out=document.getElementById("copied");try{await navigator.clipboard.writeText(summaryText(LAST));out.textContent="コピーしました"}catch(_){out.textContent="コピーできませんでした。上の文を選んでコピーしてください"}}
+  else if(a==="syncStart")syncStart();
+  else if(a==="syncLoad")syncLoad();
+  else if(a==="syncOver")syncGo();
+  else if(a==="syncNow")doSync(true);
+  else if(a==="syncStop"){S.syncOn=0;syncErr="";touchLocal();renderAll();say("同期をやめました。記録はこの端末に残ります")}
+  else if(a==="ezsl"){const kk=b.dataset.k,v=b.dataset.v,d0=day(k);
+    if(d0.sl){act(k,d=>{d.sl[kk]=v},null);return}
+    if(kk==="b")U.ezb=v;else U.ezw=v;
+    if(U.ezb&&U.ezw){const sl={b:U.ezb,w:U.ezw,q:2,sc:0,sun:0};U.ezb=U.ezw="";act(k,d=>{d.sl=sl},slDur(sl).toFixed(1)+"時間 ねむった！")}else renderAll()}
+  else if(a==="ezsub"){U.ezs=U.ezs===b.dataset.v?"":b.dataset.v;renderAll()}
+  else if(a==="ezS"){if(!U.ezs)return say("先に教科をえらんでね");const v=+b.dataset.v,s=SMAP[U.ezs];act(k,d=>(d.s=d.s||[]).push([s.id,-1,"hw",v,0,S.grade]),s.n+"を"+v+"分 学習した！")}
+  else if(a==="ezact"){U.eza=U.eza===b.dataset.v?"":b.dataset.v;renderAll()}
+  else if(a==="ezA"){if(!U.eza)return say("先に運動をえらんでね");const v=+b.dataset.v,ac=ACTMAP[U.eza];act(k,d=>(d.e=d.e||[]).push([ac.id,v,ac.soft?0:1]),ac.n+"を"+v+"分 がんばった！")}
+  else if(a==="ezf"){const me=b.dataset.m,f=EZ_FOOD.find(x=>x[0]===b.dataset.k);act(k,d=>{d.m=d.m||{};const g=d.m[me]=d.m[me]||[],has=f[3].every(n=>g.includes(n));
+      f[3].forEach(n=>{const i=g.indexOf(n);if(has&&i>=0)g.splice(i,1);if(!has&&i<0)g.push(n)})},f[1]+"を食べた！")}
+  else if(a==="ezrd")act(k,d=>{d.rd=d.rd?0:10},"読書をした！");
+  else if(a==="jump"){cur=b.dataset.d;syncU();renderAll()}
+  else if(a==="wakeNow"){const n=new Date();U.wake=pad(n.getHours())+":"+pad(n.getMinutes());tab="sleep";go("sleep");say("起きた時刻 "+U.wake+" を入れました。ねた時刻を確かめて「記録する」をおそう")}
+  else if(a==="toName"){const n=document.getElementById(S.name?"pno":"pname");window.scrollTo(0,0);n.focus()}
+  else if(a==="tsvAll"){if(!S.name||!S.no)return say("いちばん上に名前と番号を入れてからコピーしてください");const text=tsvAll(LAST);let ok=false;
+    try{await navigator.clipboard.writeText(text);ok=true}catch(_){}
+    U.tsv=ok?"":text;renderAll();
+    if(ok){const o=document.getElementById("copied3");if(o)o.textContent="コピーしました";say("すべてのデータをコピーした！\n新しいシートのA1に貼り付けよう")}
+    else{const x=document.getElementById("tsvbox");if(x){x.focus();x.select()}}}
+  else if(a==="tsv"){if(!S.name||!S.no)return say("いちばん上に名前と番号を入れてからコピーしてください");const keys=copyKeys(b.dataset.m);if(!keys.length)return;const text=tsv(keys,LAST);let ok=false;
+    try{await navigator.clipboard.writeText(text);ok=true}catch(_){}
+    U.tsv=ok?"":text;renderAll();
+    if(ok){const o=document.getElementById("copied2");if(o)o.textContent=keys.length+"日ぶんをコピーしました";say(keys.length+"日ぶんをコピーした！\nスプレッドシートに貼り付けよう")}
+    else{const x=document.getElementById("tsvbox");if(x){x.focus();x.select()}}}
+  else if(a==="evt"){const i=+b.dataset.i;act(k,d=>{d.ev=d.ev||{t:[],x:""};const j=d.ev.t.indexOf(i);j<0?d.ev.t.push(i):d.ev.t.splice(j,1)},"出来事を記録した。")}
+  else if(a==="saveEv"){const t=String(U.evx||"").trim().slice(0,200);act(k,d=>{d.ev=d.ev||{t:[],x:""};d.ev.x=t},"出来事を記録した。")}
+  else if(a==="wq"){const id=b.dataset.k;act(null,()=>{if(S.wq[id])delete S.wq[id];else S.wq[id]=1})}
+  else if(a==="saveVow"){const t=String(U.vow||"").trim().slice(0,200);act(null,()=>{S.vow=t});if(t)say("新年の目標を書いた！")}
+  else if(a==="reset"){confirmReset=true;renderAll()}
+  else if(a==="resetNo"){confirmReset=false;renderAll()}
+  else if(a==="resetYes"){if(!loaded)return;Object.keys(S.logs).forEach(x=>dirtyM.add(x.slice(0,7)));S={name:S.name,no:S.no,cls:S.cls,pin:S.pin,syncOn:S.syncOn,lastSync:S.lastSync,sd:["*"],grade:S.grade,mode:S.mode,vow:"",wq:{},sent:{},logs:{},goals:[],tests:[]};DC={};confirmReset=false;cur=today();syncU();touch();renderAll();say("最初からはじめます")}
+});
+(function(){const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h))tab=h})();
+renderAll();
+load();
+</script>
+</body>
+</html>
