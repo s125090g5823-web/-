@@ -182,6 +182,29 @@ svg.ch .mut{fill:var(--sub)}
 .bd span{font-size:12px}
 .bd.on{border:2px solid var(--accent);color:var(--ink)}
 .bd.on b{color:var(--accent)}
+.hwpick{margin-top:8px;padding:8px;border:2px dashed var(--accent);border-radius:6px}
+.hwchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.hwtag{display:inline-block;font-size:11px;background:var(--accent);color:#fff;border-radius:3px;padding:0 5px;margin-left:6px}
+.hwn small.hwt{color:var(--ink)}
+.hwwin h2{color:var(--ink)}
+.hwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.hwc{border:2px solid var(--ink);border-radius:6px;padding:10px;border-left-width:8px}
+.hwc.c1{border-left-color:#dc2626}.hwc.c2{border-left-color:#2563eb}.hwc.c3{border-left-color:#7c3aed}.hwc.c4{border-left-color:#16a34a}.hwc.c5{border-left-color:#d97706}.hwc.c6{border-left-color:#0891b2}
+.hwc .gh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hwc .gh .stamp{transform:scale(.8)}
+.hwc strong{font-family:var(--f-display);font-size:17px}
+.hwl{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hwl li{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.hwl li.done .hwn{text-decoration:line-through;color:var(--sub)}
+.hwl li.na .hwn{color:var(--sub)}
+.hwck{flex:0 0 28px;width:28px;height:28px;border:2px solid var(--ink);border-radius:4px;background:var(--panel);font-size:18px;line-height:22px;color:#fff;cursor:pointer;padding:0}
+.hwck[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.hwck:disabled{opacity:.35;cursor:default}
+.hwn{flex:1;min-width:150px;font-size:14px;line-height:1.5}
+.hwn small{display:block;font-size:12px;color:var(--sub)}
+.hwn small.hwd{color:var(--accent)}
+.hwm{font-size:12.5px;margin:8px 0 0;line-height:1.55}
+.hwm b{display:inline-block;font-size:11px;background:var(--soft);border-radius:3px;padding:0 5px;margin-right:6px;color:var(--sub)}
 .smwin{border-color:#b45309}
 .smwin h2{color:#b45309}
 .smc{border:2px dashed #b45309;border-radius:6px;padding:10px;background:color-mix(in srgb,#facc15 7%,var(--panel))}
@@ -287,6 +310,36 @@ const SM=[
  {id:"thanks",w:"p",n:"言葉のおくりもの",d:"家族（祖父母などもOK）に「1年間のありがとう」を手紙や言葉で伝え、返事をもらった",
   h:"年の終わりか始まりに、まだ言っていない言葉はないかな。伝えたら、きっと返ってくるものがある。"}];
 const SMMAP={};SM.forEach(m=>SMMAP[m.id]=m);
+/* ================= 冬休みの課題（学年べつ）。opt=対象の人だけ ================= */
+const HW={2:[
+ {s:"国語",sid:"ja",c:1,items:[{id:"ja1",n:"読書ノート 4冊分",sn:"読書ノート"},{id:"ja2",n:"本紹介POP 作成",sn:"本紹介POP"},{id:"ja3",n:"ジャストスマイル 冬課題",sn:"ジャストスマイル"}],
+  due:"本紹介POP（始業式）",adv:"詳しくは別紙を配布します。"},
+ {s:"数学",sid:"ma",c:2,items:[{id:"ma1",n:"ジャストスマイルの課題",sn:"ジャストスマイル"}],
+  due:"始業式に一度チェックし、終わっていない場合は3学期にみんなでやります",adv:"詳細は授業で確認します。"},
+ {s:"社会",sid:"so",c:5,items:[{id:"so1",n:"ジャストスマイル 冬休み課題（地理 1つ目）",sn:"ジャストスマイル 地理①"},{id:"so2",n:"ジャストスマイル 冬休み課題（地理 2つ目）",sn:"ジャストスマイル 地理②"},{id:"so3",n:"ジャストスマイル 冬休み課題（歴史）",sn:"ジャストスマイル 歴史"}],
+  due:"いつも見ています。",adv:"冬休み中に終わらせるように頑張ろう。短い冬休み、課題以外も取り組もう。（予習のジャストスマイルは学テの範囲です）"},
+ {s:"理科",sid:"sc",c:4,items:[{id:"sc1",n:"クラスルームの『冬休み課題』理科の単語テストの勉強",sn:"単語テストの勉強"}],
+  due:"提出の必要はありませんが、冬休み明けにテストします。",adv:"全50問で行う予定です。"},
+ {s:"英語",sid:"en",c:3,items:[{id:"en1",n:"ジャストスマイルの課題",sn:"ジャストスマイル",dl:"2027-01-12",dt:"1月12日（火）22:00まで"},{id:"en2",n:"Reading 2 のワークシート",sn:"Reading 2 ワークシート",opt:"2学期中に出せなかった人だけ",dt:"3学期初回の授業時"}],
+  due:"① 1月12日（火）22:00まで　② 3学期初回の授業時",adv:"間違った部分のやり直し、丸付けを丁寧に取り組みましょう。冬休みに「できた！わかった！」を増やせるように頑張りましょう。"},
+ {s:"体育",c:6,items:[{id:"pe1",n:"冬休みクエスト（運動）の実施と入力"}],due:"",adv:""}]};
+const hwList=()=>HW[S.grade]||null;
+const HWI={};for(const g in HW)HW[g].forEach(gr=>gr.items.forEach(it=>HWI[it.id]={it,gr}));
+const hwFor=sid=>{const L=hwList();if(!L)return [];const g=L.find(x=>x.sid===sid);return g?g.items.filter(it=>!S.hw["na:"+it.id]):[]};
+const hwTag=e=>e[6]&&HWI[e[6]]?`<span class="hwtag">宿題：${esc(HWI[e[6]].it.sn||HWI[e[6]].it.n)}</span>`:"";
+function hwMin(){const o={};for(const k in S.logs)(S.logs[k].s||[]).forEach(e=>{if(e[6])o[e[6]]=(o[e[6]]||0)+e[3]});return o}
+const hwAll=()=>{const k=hwCount();return !!(k&&k.n&&k.d===k.n)};
+function hwCount(){const L=hwList();if(!L)return null;let n=0,d=0;L.forEach(g=>g.items.forEach(it=>{if(S.hw["na:"+it.id])return;n++;if(S.hw[it.id])d++}));return {n,d}}
+function hwView(){const L=hwList();if(!L)return "";const k=hwCount(),t=today(),hm=hwMin();
+  const card=g=>{const its=g.items.map((it,i)=>{const na=!!S.hw["na:"+it.id],ok=!na&&!!S.hw[it.id];const left=it.dl&&!ok&&!na?diffD(it.dl,t):null;
+      return `<li class="${ok?"done":""} ${na?"na":""}"><button class="hwck" data-a="hw" data-k="${it.id}" aria-pressed="${ok}" ${na?"disabled":""} aria-label="${esc(it.n)}${ok?" 終わった":""}">${ok?"✓":""}</button>
+        <span class="hwn">${g.items.length>1?"①②③④"[i]+" ":""}${esc(it.n)}${it.opt?`<small>（${it.opt}）</small>`:""}${hm[it.id]?`<small class="hwt">学習した時間 合計${hm[it.id]}分</small>`:""}${it.dt?`<small class="hwd">提出：${it.dt}${left!=null?(left>=0?`　あと${left}日`:"　期限をすぎています"):""}</small>`:""}</span>
+        ${it.opt?`<button class="btn sm" data-a="hwna" data-k="${it.id}">${na?"対象にもどす":"自分は対象外"}</button>`:""}</li>`}).join("");
+    const nd=g.items.filter(it=>!S.hw["na:"+it.id]),dn=nd.filter(it=>S.hw[it.id]).length;
+    return `<div class="hwc c${g.c}"><div class="gh"><strong>${g.s}</strong>${nd.length&&dn===nd.length?'<span class="stamp">完了</span>':`<span class="num hint">${dn} / ${nd.length}</span>`}</div><ul class="hwl">${its}</ul>
+      ${g.due&&!g.items.some(it=>it.dt)?`<p class="hwm"><b>提出</b>${g.due}</p>`:""}${g.adv?`<p class="hwm"><b>先生から</b>${g.adv}</p>`:""}</div>`};
+  return win(`冬休みの課題（中${S.grade}）`,`終わった ${k.d} / ${k.n}`,`${bar(k.n?k.d/k.n*100:0)}<p class="hint" style="margin:6px 0 10px">宿題をした時間は「学習」の記録で、教科のあとに「宿題」をえらぶと入ります。終わった課題の□をおしてチェック。全部終わると、冬休みクエスト「課題コンプリート」も達成になります。</p><div class="hwg">${L.map(card).join("")}</div>`,"hwwin")}
+
 const SMW={t:"先生",p:"保護者",f:"友だち"},SMXP=200,SMALL=300;
 /* 先生の合言葉（ひらがな・カタカナ・空白のちがいは区別しない）。ハッシュだけを置いている */
 const SMKEY=["9300c20b", "a01926a6", "6e79e255", "1d6ad1ad"];
@@ -493,10 +546,10 @@ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const sd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)*(x-m))))};
 
 /* ================= 状態 ================= */
-let S={name:"",no:"",cls:"",pin:"",syncOn:0,lastSync:0,sd:[],grade:0,mode:"easy",vow:"",wq:{},sm:{},sent:{},logs:{},goals:[],tests:[]};
+let S={name:"",no:"",cls:"",pin:"",syncOn:0,lastSync:0,sd:[],grade:0,mode:"easy",vow:"",wq:{},sm:{},hw:{},sent:{},logs:{},goals:[],tests:[]};
 let cur=today(), tab="rec", more=false, confirmReset=false, DC={};
 const U={subj:"ma",unit:0,method:"solve",smin:30,und:2,ex:"pu",sets:3,reps:10,act:"step",amin:20,inten:1,
- bed:"22:30",wake:"06:30",q:2,sc:0,sun:0,rd:15,memo:"",test:"grip",tval:"",gk:"sMin",gp:"all",gt:300,evx:"",vow:"",hd:1,tsv:"",pin:"",ezb:"",ezw:"",ezs:"",eza:"",smo:"",sms:0,smcode:"",smnm:"",smcm:""};
+ bed:"22:30",wake:"06:30",q:2,sc:0,sun:0,rd:15,memo:"",test:"grip",tval:"",gk:"sMin",gp:"all",gt:300,evx:"",vow:"",hd:1,tsv:"",pin:"",ezb:"",ezw:"",ezs:"",eza:"",ezh:"",hwi:"",smo:"",sms:0,smcode:"",smnm:"",smcm:""};
 const day=k=>S.logs[k]||{};
 function prune(k){const d=S.logs[k];if(!d)return;
   ["s","w","e","l"].forEach(f=>{if(d[f]&&!d[f].length)delete d[f]});
@@ -558,7 +611,7 @@ function toLv(xp,need){let l=1;xp=Math.max(0,xp);while(xp>=need(l)){xp-=need(l);
 function winCalc(){const acc={},sub=new Set();
   for(const k in S.logs){if(k<WIN.from||k>WIN.to)continue;const f=dayCalc(k).f,d=S.logs[k];
     ["ja","ma","en","sc","so"].forEach(x=>{if(f.sub[x])sub.add(x)});WQ.forEach(q=>{if(q.f)acc[q.id]=(acc[q.id]||0)+q.f(f,d)})}
-  const pre=today()<WIN.from;return WQ.map(q=>{const v=pre&&(q.m||q.id==="vow")?0:q.m?(S.wq[q.id]?1:0):q.id==="five"?sub.size:q.id==="vow"?(S.vow?1:0):Math.round(acc[q.id]||0),t=q.tg?q.tg[S.grade||0]:q.t||1;return {q,v,t,done:v>=t}})}
+  const pre=today()<WIN.from;return WQ.map(q=>{const v=pre&&(q.m||q.id==="vow")?0:q.m?(S.wq[q.id]||(q.id==="hw"&&hwAll())?1:0):q.id==="five"?sub.size:q.id==="vow"?(S.vow?1:0):Math.round(acc[q.id]||0),t=q.tg?q.tg[S.grade||0]:q.t||1;return {q,v,t,done:v>=t}})}
 function calc(){
   const A={xp:{study:0,body:0,food:0,life:0,sleep:0,quest:0},subj:{},unit:{},method:{},mus:{},el:{},best:{},
     nut:{pro:0,ca:0,vit:0,ene:0,wat:0},slp:{dur:0,rhy:0,hab:0},lif:{self:0,heart:0,digi:0,cult:0},
@@ -603,7 +656,7 @@ async function flush(){
   try{
     if(mode==="cloud"){
       while(dirtyM.size||dirtyMain){
-        if(dirtyMain){dirtyMain=false;await cloud.doc("main").set({v:2,j:JSON.stringify({name:S.name,no:S.no,cls:S.cls,pin:S.pin,syncOn:S.syncOn,lastSync:S.lastSync,sd:S.sd,grade:S.grade,mode:S.mode,vow:S.vow,wq:S.wq,sm:S.sm,sent:S.sent,goals:S.goals,tests:S.tests})})}
+        if(dirtyMain){dirtyMain=false;await cloud.doc("main").set({v:2,j:JSON.stringify({name:S.name,no:S.no,cls:S.cls,pin:S.pin,syncOn:S.syncOn,lastSync:S.lastSync,sd:S.sd,grade:S.grade,mode:S.mode,vow:S.vow,wq:S.wq,sm:S.sm,hw:S.hw,sent:S.sent,goals:S.goals,tests:S.tests})})}
         const ms=[...dirtyM];dirtyM.clear();
         for(const ym of ms){const o={};for(const k in S.logs)if(k.slice(0,7)===ym)o[k]=S.logs[k];await cloud.doc("m-"+ym).set({v:2,j:JSON.stringify(o)})}
       }
@@ -621,7 +674,7 @@ function cleanDay(d){const n={};if(!d||typeof d!=="object")return n;
   if(Array.isArray(d.s))n.s=d.s.map(x=>{if(!Array.isArray(x))return null;
     if(x.length===2)return +x[1]>0?[v1s[x[0]]||"ot",v1s[x[0]]?0:2,"hw",+x[1],0]:null;
     if(!SMAP[x[0]]||!(+x[3]>0))return null;const g=Math.max(0,Math.min(3,Math.round(+x[5]||0)));
-    return [x[0],+x[1]===-1?-1:Math.max(0,Math.min(+x[1]||0,ulist(x[0],g).length-1)),MMAP[x[2]]?x[2]:"hw",Math.min(+x[3],600),Math.max(0,Math.min(3,+x[4]||0)),g]}).filter(Boolean);
+    const r=[x[0],+x[1]===-1?-1:Math.max(0,Math.min(+x[1]||0,ulist(x[0],g).length-1)),MMAP[x[2]]?x[2]:"hw",Math.min(+x[3],600),Math.max(0,Math.min(3,+x[4]||0)),g];if(typeof x[6]==="string"&&HWI[x[6]]&&HWI[x[6]].gr.sid===x[0])r.push(x[6]);return r}).filter(Boolean);
   if(Array.isArray(d.w))n.w=d.w.filter(x=>Array.isArray(x)&&EXMAP[x[0]]&&+x[1]>0&&+x[2]>0).map(x=>[x[0],Math.min(+x[1],10),Math.min(+x[2],600)]);
   if(Array.isArray(d.e))n.e=d.e.map(x=>{if(!Array.isArray(x)||!(+x[1]>0))return null;
     if(ACTMAP[x[0]])return [x[0],Math.min(+x[1],600),Math.max(0,Math.min(2,+x[2]||0))];
@@ -638,12 +691,13 @@ function cleanDay(d){const n={};if(!d||typeof d!=="object")return n;
   if(typeof d.memo==="string"&&d.memo.trim())n.memo=d.memo.slice(0,200);
   if(d.ev&&typeof d.ev==="object"){const t=Array.isArray(d.ev.t)?[...new Set(d.ev.t.filter(i=>i>=0&&i<EVT.length))]:[],x=typeof d.ev.x==="string"?d.ev.x.slice(0,200):"";if(t.length||x)n.ev={t,x}}
   return n}
-function cleanMain(o){const r={name:"",no:"",cls:"",pin:"",syncOn:0,lastSync:0,sd:[],grade:0,mode:"easy",vow:"",wq:{},sm:{},sent:{},goals:[],tests:[]};if(!o||typeof o!=="object")return r;
+function cleanMain(o){const r={name:"",no:"",cls:"",pin:"",syncOn:0,lastSync:0,sd:[],grade:0,mode:"easy",vow:"",wq:{},sm:{},hw:{},sent:{},goals:[],tests:[]};if(!o||typeof o!=="object")return r;
   if(+o.grade>=1&&+o.grade<=3)r.grade=Math.round(+o.grade);if(o.mode==="full")r.mode="full";
   if(typeof o.cls==="string")r.cls=o.cls.replace(/[^0-9A-Za-z]/g,"").slice(0,2);if(typeof o.pin==="string"&&/^\d{4}$/.test(o.pin))r.pin=o.pin;
   if(o.syncOn)r.syncOn=1;if(+o.lastSync>0)r.lastSync=+o.lastSync;if(Array.isArray(o.sd))r.sd=o.sd.filter(k=>k==="*"||DRE.test(k)).slice(0,400);
   if(typeof o.no==="string")r.no=o.no.replace(/[^0-9]/g,"").slice(0,3);if(typeof o.vow==="string")r.vow=o.vow.slice(0,200);
   if(o.wq&&typeof o.wq==="object")WQ.forEach(q=>{if(q.m&&o.wq[q.id])r.wq[q.id]=1});
+  if(o.hw&&typeof o.hw==="object")for(const k in o.hw)if(/^(na:)?[a-z]{2}\d$/.test(k)&&o.hw[k])r.hw[k]=1;
   if(o.sm&&typeof o.sm==="object")SM.forEach(m=>{const x=o.sm[m.id];if(x&&typeof x==="object"&&DRE.test(x.d||"")&&SMW[x.w])r.sm[m.id]={d:x.d,w:x.w,nm:typeof x.nm==="string"?x.nm.slice(0,12):"",cm:typeof x.cm==="string"?x.cm.slice(0,80):""}});
   if(o.sent&&typeof o.sent==="object")for(const k in o.sent)if(DRE.test(k))r.sent[k]=1;
   if(typeof o.name==="string")r.name=o.name.slice(0,12);
@@ -695,7 +749,7 @@ function summaryOf(c){const ks=Object.keys(S.logs).filter(k=>k>=WIN.from&&k<=WIN
   const head=["学年","組","番号","名前","レベル","称号","合計EXP","冬休みに記録した日","連続記録(日)","学習合計(分)","国語","数学","英語","理科","社会","息がはずむ運動(分)","筋トレ(セット)","8時間以上ねた日","バランス食(回)","読書(分)","冬休みクエスト達成数"].concat(WQ.map(q=>q.n),["目標(達成/立てた)","新年の目標","バッジ数","記録のしかた"]);
   const val=["中"+S.grade,S.cls,S.no,S.name,c.main.lv,TITLES.filter(t=>c.main.lv>=t[0]).pop()[1],c.total,sum(f=>f.any),c.streak,sum(f=>f.sMin)].concat(["ja","ma","en","sc","so"].map(x=>sum(f=>f.sub[x]||0)),
     [sum(f=>f.mvpa),sum(f=>f.sets),sum(f=>f.sl>=8?1:0),sum(f=>f.bal),sum(f=>f.read),c.winN],c.win.map(w=>w.done?"○":""),[S.goals.filter(g=>goalWins(g)>0).length+"/"+S.goals.length,S.vow||"",badgeList(c).filter(b=>b[2]).length,S.mode==="full"?"くわしく":"かんたん",badgeList(c).filter(b=>b[2]).map(b=>b[0]).join(" / ")]);
-  head.push("手に入れたバッジ","秘密ミッション達成数");val.push(SM.filter(smOk).length);
+  head.push("手に入れたバッジ","秘密ミッション達成数","冬休みの課題(済/全)");const hk=hwCount();val.push(SM.filter(smOk).length,hk?hk.d+"/"+hk.n:"");
   return {head,val}}
 function backupJson(){return JSON.stringify({v:2,name:S.name,no:S.no,cls:S.cls,grade:S.grade,mode:S.mode,vow:S.vow,wq:S.wq,goals:S.goals,tests:S.tests,logs:S.logs})}
 function queueSync(ms){if(!syncReady())return;clearTimeout(syncT);syncT=setTimeout(doSync,ms||4000)}
@@ -899,7 +953,7 @@ function rowOf(k,c){const d=day(k),r=dayCalc(k),f=r.f,m=d.m||{},sl=d.sl,fg=x=>(m
   return [k.replace(/-/g,"/"),S.grade?"中"+S.grade:"",S.cls,S.no,S.name,c.main.lv,r.xp.total,r.xp.quest/30,
     sl?sl.w:"",sl?sl.b:"",sl?slDur(sl).toFixed(1):"",sl?["","ねむい","ふつう","すっきり"][sl.q||2]:"",sl?(sl.sc?"○":"×"):"",sl?(sl.sun?"○":"×"):"",
     f.sMin,f.sub.ja||0,f.sub.ma||0,f.sub.en||0,f.sub.sc||0,f.sub.so||0,f.sub.ar||0,f.sub.ot||0,
-    (d.s||[]).map(e=>SMAP[e[0]].n+"「"+uname(e[0],e[5]||0,e[1])+"」"+MMAP[e[2]][1]+e[3]+"分"+(e[4]?"（"+UND[e[4]]+"）":"")).join(" / "),
+    (d.s||[]).map(e=>SMAP[e[0]].n+"「"+uname(e[0],e[5]||0,e[1])+"」"+MMAP[e[2]][1]+e[3]+"分"+(e[4]?"（"+UND[e[4]]+"）":"")+(e[6]&&HWI[e[6]]?"［宿題："+(HWI[e[6]].it.sn||HWI[e[6]].it.n)+"］":"")).join(" / "),
     f.mvpa,f.sets,f.str,(d.w||[]).map(e=>EXMAP[e[0]].n+e[1]+"×"+e[2]).concat((d.e||[]).map(e=>ACTMAP[e[0]].n+e[1]+"分")).join(" / "),
     fg("b"),fg("l"),fg("d"),f.bal,f.water,(d.l||[]).map(x=>LIFEMAP[x].n).join(" / "),f.read,d.mood?MOOD[d.mood]:"",d.memo||"",
     d.ev?(d.ev.t||[]).map(i=>EVT[i]).join(" / "):"",d.ev?d.ev.x||"":""]}
@@ -922,6 +976,7 @@ function tsvAll(c){const id=[S.grade?"中"+S.grade:"",S.cls,S.no,S.name],IDH=["�
   L.push(["【体力測定】"]);L.push(IDH.concat(["日付","種目","記録","単位"]));
   if(!S.tests.length)L.push(id.concat(["（記録なし）"]));
   S.tests.forEach(x=>{const tt=TMAP[x[1]];L.push(id.concat([x[0].replace(/-/g,"/"),tt[1],x[2],tt[2]]))});L.push([]);
+  if(hwList()){L.push(["【冬休みの課題】"]);L.push(IDH.concat(["教科","課題","状況","学習した時間(分)"]));const hm=hwMin();hwList().forEach(g=>g.items.forEach(it=>L.push(id.concat([g.s,it.n,S.hw["na:"+it.id]?"対象外":S.hw[it.id]?"済":"まだ",hm[it.id]||0]))));L.push([])}
   L.push(["【秘密ミッション】"]);L.push(IDH.concat(["ミッション","内容","達成した日","協力者","協力者の名前","ひとこと"]));
   SM.forEach(m=>{const r=S.sm[m.id];L.push(id.concat(r?[m.n,m.d,r.d.replace(/-/g,"/"),SMW[r.w],r.nm||"",r.cm||""]:[m.n,"（未達成）","","","",""]))});
   return L.map(r=>r.map(tcell).join("\t")).join("\n")}
@@ -960,7 +1015,7 @@ function viewWinter(c){
     <div class="row"><button class="btn go" data-a="saveEv">${ev.x?"メモを直す":"出来事を記録する"}</button></div>`;
   const tl=Object.keys(S.logs).filter(k=>S.logs[k].ev).sort().reverse().slice(0,8).map(k=>{const e=S.logs[k].ev;return `<tr><td>${label(k)}</td><td style="text-align:left;white-space:normal">${(e.t||[]).map(i=>`<span class="pill">${EVT[i]}</span>`).join(" ")} ${esc(e.x||"")}</td></tr>`}).join("");
   const vow=`<textarea id="u-vow" data-u="vow" maxlength="200" aria-label="新年の目標" placeholder="例：英語の単語を毎日10こ覚える。部活では県大会に出る">${esc(U.vow)}</textarea><div class="row"><button class="btn go" data-a="saveVow">${S.vow?"目標を直す":"目標を書く"}</button></div>`;
-  return syncCard()+win("冬休みカレンダー",short(WIN.from)+"〜"+short(WIN.to),`<p class="lead">${head}</p>${bar(n/WDAYS*100)}<div style="height:10px"></div>${cal}`)
+  return syncCard()+win("冬休みカレンダー",short(WIN.from)+"〜"+short(WIN.to),`<p class="lead">${head}</p>${bar(n/WDAYS*100)}<div style="height:10px"></div>${cal}`)+hwView()
    +`<div class="g2"><div class="stack">${morning()}${win(label(cur)+"の出来事","あったこと・感じたことを残す",evF,"k-life")}${copyCard()}${win("新年の目標","冬休みクエストの1つ",vow)}</div>
    <div class="stack">${win("冬休みクエスト",before?`${short(WIN.from)}から数えます（いまは練習期間）`:`達成 ${c.winN} / ${WQ.length}　1つ150EXP`,(before?`<p class="hint" style="margin-bottom:6px">練習期間の記録は、レベルときょうのクエストにはたまりますが、冬休みクエストには入りません。どんなクエストがあるか、いまのうちに見ておこう。</p>`:"")+mis)}${smView(c)}</div></div>`
    +win("出来事のふりかえり","新しい順",tl?`<div class="tw"><table><tbody>${tl}</tbody></table></div>`:`<p class="hint">出来事を記録すると、冬休みの思い出がここに並びます。</p>`)}
@@ -984,12 +1039,12 @@ function viewHome(c){
 
 function viewStudy(c){
   const d=day(cur),x=dayCalc(cur),sj=SMAP[U.subj];
-  const items=(d.s||[]).map((e,i)=>`<li class="c${SMAP[e[0]].c}">${SMAP[e[0]].n}「${uname(e[0],e[5]||0,e[1])}」 ${MMAP[e[2]][1]} ${e[3]}分<button data-a="delS" data-i="${i}" aria-label="この記録を消す">×</button></li>`).join("");
+  const items=(d.s||[]).map((e,i)=>`<li class="c${SMAP[e[0]].c}">${SMAP[e[0]].n}「${uname(e[0],e[5]||0,e[1])}」 ${MMAP[e[2]][1]} ${e[3]}分${hwTag(e)}<button data-a="delS" data-i="${i}" aria-label="この記録を消す">×</button></li>`).join("");
   const form=`<div class="row">
       <label class="fl">教科${sel("subj",SUBJ.map(s=>[s.id,s.n]),U.subj,"教科")}</label>
       <label class="fl">単元・分野${sel("unit",ulist(sj.id,S.grade).map((u,i)=>[i,u]),U.unit,"単元")}</label>
       <label class="fl">学び方${sel("method",METHOD.map(m=>[m[0],m[1]+(m[2]>1?"（×"+m[2]+"）":"")]),U.method,"学び方")}</label>
-      <label class="fl">時間（分）${numIn("smin",U.smin,600,"学習した分数",5)}</label></div>
+      <label class="fl">時間（分）${numIn("smin",U.smin,600,"学習した分数",5)}</label>${hwFor(sj.id).length?`<label class="fl">宿題${sel("hwi",[["","宿題以外の勉強"]].concat(hwFor(sj.id).map(it=>[it.id,"宿題："+(it.sn||it.n)])),hwFor(sj.id).some(it=>it.id===U.hwi)?U.hwi:"","宿題")}</label>`:""}</div>
     <div class="row"><span class="hint">理解度</span>${chips("und",[[1,UND[1]],[2,UND[2]],[3,UND[3]]],U.und)}<button class="btn go" data-a="addS">記録する</button></div>
     <ul class="items">${items}</ul>${S.grade?"":`<p class="hint" style="margin-top:8px">いちばん上で学年をえらぶと、単元がその学年の内容に変わります。</p>`}`;
   const rad=SUBJ.slice(0,6).map(s=>{const l=toLv(c.subj[s.id]||0,arNeed);return {n:s.n,v:c.subj[s.id]?l.lv+l.pct/100:0,t:"Lv"+l.lv}});
@@ -1153,9 +1208,10 @@ function viewEasy(c){
     <p class="lead" style="margin-top:10px">起きた時刻</p><div class="row">${EZ_WAKE.map(v=>`<button class="chip" data-a="ezsl" data-k="w" data-v="${v[0]}" aria-pressed="${sw===v[0]}">${v[1]}</button>`).join("")}</div>
     <p class="hint" style="margin-top:8px">${d.sl?"睡眠 <b>"+slDur(d.sl).toFixed(1)+"時間</b>"+(slDur(d.sl)>=8?"　よくねむれた！":""):sb||sw?"もう一つの時刻もえらぼう":"いちばん近い時刻をえらぶ。ぴったりの時刻は「くわしい記録」の睡眠で入れられます。"}</p>`;
   /* 2 学習 */
-  const s2=`<p class="lead">① 教科をえらぶ　② 時間をおすと記録</p><div class="row">${EZ_SUB.map(v=>`<button class="chip" data-a="ezsub" data-v="${v[0]}" aria-pressed="${U.ezs===v[0]}">${v[1]}</button>`).join("")}</div>
+  const hwz=hwFor(U.ezs),hwRow=hwz.length?`<div class="hwpick"><span class="hint">宿題をした？</span><div class="row">${hwz.map(it=>`<button class="chip hwchip" data-a="ezhw" data-v="${it.id}" aria-pressed="${U.ezh===it.id}">宿題：${esc(it.sn||it.n)}</button>`).join("")}<button class="chip" data-a="ezhw" data-v="" aria-pressed="${!U.ezh}">宿題以外の勉強</button></div></div>`:"";
+  const s2=`<p class="lead">① 教科をえらぶ　② ${hwz.length?"宿題をえらぶ　③ ":""}時間をおすと記録</p><div class="row">${EZ_SUB.map(v=>`<button class="chip" data-a="ezsub" data-v="${v[0]}" aria-pressed="${U.ezs===v[0]}">${v[1]}</button>`).join("")}</div>${hwRow}
     <div class="row" style="margin-top:8px">${[15,30,45,60,90].map(n=>`<button class="btn" data-a="ezS" data-v="${n}">${n}分</button>`).join("")}</div>
-    <ul class="items">${(d.s||[]).map((e,i)=>`<li class="c${SMAP[e[0]].c}">${SMAP[e[0]].n} ${e[3]}分<button data-a="delS" data-i="${i}" aria-label="この記録を消す">×</button></li>`).join("")}</ul>
+    <ul class="items">${(d.s||[]).map((e,i)=>`<li class="c${SMAP[e[0]].c}">${SMAP[e[0]].n} ${e[3]}分${hwTag(e)}<button data-a="delS" data-i="${i}" aria-label="この記録を消す">×</button></li>`).join("")}</ul>
     ${(d.s||[]).length?`<p class="hint" style="margin-top:6px">合計 ${x.f.sMin}分。単元まで記録すると、くわしい成長グラフが見られます（くわしい記録の学習）。</p>`:""}`;
   /* 3 運動 */
   const s3=`<p class="lead">① 運動をえらぶ　② 時間をおすと記録</p><div class="row">${EZ_ACT.map(v=>`<button class="chip" data-a="ezact" data-v="${v[0]}" aria-pressed="${U.eza===v[0]}">${v[1]}</button>`).join("")}</div>
@@ -1226,7 +1282,8 @@ view.addEventListener("click",async e=>{
   const st=e.target.closest("[data-set]");if(st){U[st.dataset.set]=+st.dataset.v;return renderAll()}
   const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a,k=cur;
   if(a==="addS"){const v=pos(U.smin,600);if(!v)return say("時間を1分以上で入れてください");const s=SMAP[U.subj],ul=ulist(s.id,S.grade),u=Math.min(+U.unit,ul.length-1);
-    act(k,d=>(d.s=d.s||[]).push([s.id,u,U.method,v,+U.und||0,S.grade]),s.n+"「"+ul[u]+"」を"+v+"分 学習した！")}
+    const h=U.hwi&&HWI[U.hwi]&&HWI[U.hwi].gr.sid===s.id&&!S.hw["na:"+U.hwi]?U.hwi:"";
+    act(k,d=>(d.s=d.s||[]).push(h?[s.id,u,U.method,v,+U.und||0,S.grade,h]:[s.id,u,U.method,v,+U.und||0,S.grade]),s.n+"「"+ul[u]+"」を"+v+"分 学習した！"+(h?"（宿題）":""))}
   else if(a==="delS")act(k,d=>d.s.splice(+b.dataset.i,1));
   else if(a==="pick"){U.subj=b.dataset.s;U.unit=+b.dataset.un;U.method="recall";renderAll();const f=document.getElementById("u-smin");if(f){f.focus();f.scrollIntoView({block:"center"})}}
   else if(a==="addW"){const s=pos(U.sets,10),r=pos(U.reps,600),ex=EXMAP[U.ex];if(!s||!r)return say("セット数と回数を1以上で入れてください");
@@ -1264,8 +1321,9 @@ view.addEventListener("click",async e=>{
     if(d0.sl){act(k,d=>{d.sl[kk]=v},null);return}
     if(kk==="b")U.ezb=v;else U.ezw=v;
     if(U.ezb&&U.ezw){const sl={b:U.ezb,w:U.ezw,q:2,sc:0,sun:0};U.ezb=U.ezw="";act(k,d=>{d.sl=sl},slDur(sl).toFixed(1)+"時間 ねむった！")}else renderAll()}
-  else if(a==="ezsub"){U.ezs=U.ezs===b.dataset.v?"":b.dataset.v;renderAll()}
-  else if(a==="ezS"){if(!U.ezs)return say("先に教科をえらんでね");const v=+b.dataset.v,s=SMAP[U.ezs];act(k,d=>(d.s=d.s||[]).push([s.id,-1,"hw",v,0,S.grade]),s.n+"を"+v+"分 学習した！")}
+  else if(a==="ezsub"){U.ezs=U.ezs===b.dataset.v?"":b.dataset.v;U.ezh="";renderAll()}
+  else if(a==="ezhw"){U.ezh=b.dataset.v;renderAll()}
+  else if(a==="ezS"){if(!U.ezs)return say("先に教科をえらんでね");const v=+b.dataset.v,s=SMAP[U.ezs],h=U.ezh&&HWI[U.ezh]&&HWI[U.ezh].gr.sid===s.id?U.ezh:"";act(k,d=>(d.s=d.s||[]).push(h?[s.id,-1,"hw",v,0,S.grade,h]:[s.id,-1,"hw",v,0,S.grade]),h?s.n+"の宿題「"+(HWI[h].it.sn||HWI[h].it.n)+"」を"+v+"分 学習した！":s.n+"を"+v+"分 学習した！");if(h&&!S.hw[h])say("終わったら「冬休み」タブの課題に✓をつけよう")}
   else if(a==="ezact"){U.eza=U.eza===b.dataset.v?"":b.dataset.v;renderAll()}
   else if(a==="ezA"){if(!U.eza)return say("先に運動をえらんでね");const v=+b.dataset.v,ac=ACTMAP[U.eza];act(k,d=>(d.e=d.e||[]).push([ac.id,v,ac.soft?0:1]),ac.n+"を"+v+"分 がんばった！")}
   else if(a==="ezf"){const me=b.dataset.m,f=EZ_FOOD.find(x=>x[0]===b.dataset.k);act(k,d=>{d.m=d.m||{};const g=d.m[me]=d.m[me]||[],has=f[3].every(n=>g.includes(n));
@@ -1287,6 +1345,9 @@ view.addEventListener("click",async e=>{
   else if(a==="evt"){const i=+b.dataset.i;act(k,d=>{d.ev=d.ev||{t:[],x:""};const j=d.ev.t.indexOf(i);j<0?d.ev.t.push(i):d.ev.t.splice(j,1)},"出来事を記録した。")}
   else if(a==="saveEv"){const t=String(U.evx||"").trim().slice(0,200);act(k,d=>{d.ev=d.ev||{t:[],x:""};d.ev.x=t},"出来事を記録した。")}
   else if(a==="wq"){const id=b.dataset.k;act(null,()=>{if(S.wq[id])delete S.wq[id];else S.wq[id]=1})}
+  else if(a==="hw"||a==="hwna"){const id=(a==="hwna"?"na:":"")+b.dataset.k,on=!S.hw[id];
+    act(null,()=>{if(on)S.hw[id]=1;else delete S.hw[id];if(a==="hwna"&&on)delete S.hw[b.dataset.k]});
+    const k=hwCount();if(a==="hw"&&on){if(k&&k.n&&k.d===k.n){say("冬休みの課題、ぜんぶ終わった！",true)}else say("課題を1つ終わらせた！ のこり "+(k.n-k.d))}}
   else if(a==="smOpen"){U.smo=b.dataset.k;U.sms=1;U.smcode=U.smnm=U.smcm="";renderAll()}
   else if(a==="smNext"){U.sms=2;renderAll();const f=document.querySelector(".smf.helper");if(f)f.scrollIntoView({block:"center"})}
   else if(a==="smClose"){U.smo="";U.sms=0;U.smcode=U.smnm=U.smcm="";renderAll()}
@@ -1304,7 +1365,7 @@ view.addEventListener("click",async e=>{
   else if(a==="saveVow"){const t=String(U.vow||"").trim().slice(0,200);act(null,()=>{S.vow=t});if(t)say("新年の目標を書いた！")}
   else if(a==="reset"){confirmReset=true;renderAll()}
   else if(a==="resetNo"){confirmReset=false;renderAll()}
-  else if(a==="resetYes"){if(!loaded)return;Object.keys(S.logs).forEach(x=>dirtyM.add(x.slice(0,7)));S={name:S.name,no:S.no,cls:S.cls,pin:S.pin,syncOn:S.syncOn,lastSync:S.lastSync,sd:["*"],grade:S.grade,mode:S.mode,vow:"",wq:{},sm:{},sent:{},logs:{},goals:[],tests:[]};DC={};confirmReset=false;cur=today();syncU();touch();renderAll();say("最初からはじめます")}
+  else if(a==="resetYes"){if(!loaded)return;Object.keys(S.logs).forEach(x=>dirtyM.add(x.slice(0,7)));S={name:S.name,no:S.no,cls:S.cls,pin:S.pin,syncOn:S.syncOn,lastSync:S.lastSync,sd:["*"],grade:S.grade,mode:S.mode,vow:"",wq:{},sm:{},hw:{},sent:{},logs:{},goals:[],tests:[]};DC={};confirmReset=false;cur=today();syncU();touch();renderAll();say("最初からはじめます")}
 });
 (function(){const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h))tab=h})();
 renderAll();
