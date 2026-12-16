@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -182,6 +182,19 @@ svg.ch .mut{fill:var(--sub)}
 .bd span{font-size:12px}
 .bd.on{border:2px solid var(--accent);color:var(--ink)}
 .bd.on b{color:var(--accent)}
+.smwin{border-color:#b45309}
+.smwin h2{color:#b45309}
+.smc{border:2px dashed #b45309;border-radius:6px;padding:10px;background:color-mix(in srgb,#facc15 7%,var(--panel))}
+.smc.on{border-style:solid;background:color-mix(in srgb,#facc15 18%,var(--panel))}
+.smn{display:block;font-size:11px;color:#b45309;letter-spacing:.1em}
+.smc strong{font-family:var(--f-display);font-size:17px}
+.smf{border-top:2px dotted #b45309;margin-top:8px;padding-top:8px}
+.smf.helper{background:var(--panel);border:2px solid var(--ink);border-radius:6px;padding:10px}
+.smf .fl{display:flex;flex-direction:column;gap:3px;font-size:13px}
+.bd.secret{border-color:#b45309}
+.bd.secret.on{background:color-mix(in srgb,#facc15 18%,var(--panel))}
+.bd.secret.on b{color:#b45309}
+
 #msg{position:fixed;left:50%;bottom:16px;transform:translate(-50%,160%);width:min(560px,calc(100% - 32px));
   background:var(--panel);border:2px solid var(--ink);border-radius:6px;box-shadow:inset 0 0 0 2px var(--panel),inset 0 0 0 3px var(--ink),0 6px 0 rgba(0,0,0,.18);
   padding:14px 18px;font-family:var(--f-display);font-size:16px;transition:transform .25s;z-index:5;white-space:pre-line;visibility:hidden}
@@ -260,6 +273,47 @@ const SUBJ=[
  {id:"ot",n:"その他",c:7,u:["検定（英検・漢検・数検）","総合・探究","自主学習"]}
 ];
 const SMAP={};SUBJ.forEach(s=>SMAP[s.id]=s);
+/* ================= 秘密ミッション（だれかの協力がないと達成できない。内容はヒントだけ見せる） ================= */
+/* w：協力者 t=先生（合言葉） p=保護者 f=友だち */
+const SM=[
+ {id:"school",w:"t",n:"学び舎の扉",d:"冬休み中に学校へ行き、学習会・図書室・質問教室などで学習した",
+  h:"冬休みでも、いつもの“あの場所”は学ぶ人を待っている。連絡してみるべし……"},
+ {id:"detox",w:"p",n:"見えない鎖をほどく者",d:"スマホ・ゲーム機を保護者にあずけて、まる1日（24時間）以上すごした",
+  h:"いつも手の中にある“相棒”と、まる一日はなれてみよう。カギをにぎるのは、あなたをいちばん近くで見ている人。"},
+ {id:"cook",w:"p",n:"家の味の継承者",d:"家の人に教わりながら、家族の食事を1品以上つくった",
+  h:"いつもは“受け取る側”。一日だけ、反対側に立ってみよう。そばで教えてくれる人が必要だ。"},
+ {id:"teach",w:"f",n:"ふたりで登る階段",d:"友だちといっしょに30分以上勉強して、おたがいに教え合った",
+  h:"ひとりで解けない問題も、もうひとりいれば。「教える人がいちばん学ぶ」という言葉がある。"},
+ {id:"thanks",w:"p",n:"言葉のおくりもの",d:"家族（祖父母などもOK）に「1年間のありがとう」を手紙や言葉で伝え、返事をもらった",
+  h:"年の終わりか始まりに、まだ言っていない言葉はないかな。伝えたら、きっと返ってくるものがある。"}];
+const SMMAP={};SM.forEach(m=>SMMAP[m.id]=m);
+const SMW={t:"先生",p:"保護者",f:"友だち"},SMXP=200,SMALL=300;
+/* 先生の合言葉（ひらがな・カタカナ・空白のちがいは区別しない）。ハッシュだけを置いている */
+const SMKEY=["9300c20b", "a01926a6", "6e79e255", "1d6ad1ad"];
+const smNorm=v=>String(v||"").normalize("NFKC").replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s　・、。!！?？ー〜~-]/g,"").toLowerCase();
+function smHash(v){let h=2166136261;const t="wq-sm|"+smNorm(v);for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16).padStart(8,"0")}
+const smOk=m=>!!(S.sm&&S.sm[m.id]);
+let smFail=0,smWait=0;
+function smCard(m,i){const ok=smOk(m),r=S.sm[m.id],open=U.smo===m.id,canDay=cur>=WIN.from&&cur<=WIN.to&&cur<=today();
+  if(ok)return `<div class="smc on"><div class="gh"><div><span class="smn">秘密ミッション${"①②③④⑤"[i]}</span><strong>${m.n}</strong></div><span class="stamp">達成</span></div>
+    <p class="lead" style="margin:4px 0">${m.d}</p><p class="hint" style="margin:0">${short(r.d)}　協力：${SMW[r.w]}${r.nm?"（"+esc(r.nm)+"）":""}${r.cm?"<br>「"+esc(r.cm)+"」":""}</p>
+    <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn sm" data-a="smUndo" data-k="${m.id}">取り消す</button></div></div>`;
+  let form="";
+  if(open&&U.sms===1)form=`<div class="smf"><p class="lead" style="margin:0 0 6px"><b>ここから先は、協力してくれた人に操作してもらいます。</b>スマホ（タブレット）をわたしてください。</p>
+    <div class="row"><button class="btn go" data-a="smNext">協力してくれた人にわたした</button><button class="btn" data-a="smClose">やめる</button></div></div>`;
+  else if(open&&U.sms===2){const w=m.w;
+    form=`<div class="smf helper"><p class="hint" style="margin:0">協力してくださった方へ</p><h3 style="margin:2px 0 6px;font-size:16px">このミッションの内容</h3><p class="lead" style="margin:0 0 8px"><b>${m.d}</b></p>
+    <p class="hint" style="margin:0 0 8px">${label(cur)}の記録として認定されます。内容のとおりであれば、下に入力して「認定する」をおしてください。</p>
+    ${w==="t"?`<label class="fl">先生の合言葉<input id="u-smcode" data-u="smcode" type="password" autocomplete="off" value="${esc(U.smcode)}" style="width:180px"></label>`:
+     `<label class="fl">${w==="p"?"保護者（家の人）のお名前":"友だちの名前"}<input id="u-smnm" data-u="smnm" maxlength="12" autocomplete="off" value="${esc(U.smnm)}" style="width:180px"></label>
+      <label class="fl" style="margin-top:6px">${m.id==="thanks"?"お返事（ひとこと）":w==="f"?"教え合ったこと（ひとこと）":"ひとこと（なくてもよい）"}<textarea id="u-smcm" data-u="smcm" maxlength="80" style="min-height:56px">${esc(U.smcm)}</textarea></label>`}
+    <div class="row" style="margin-top:8px"><button class="btn go" data-a="smDo">認定する</button><button class="btn" data-a="smClose">やめる</button></div>
+    <p class="hint" style="margin:6px 0 0">認定すると、このミッションの名前と内容が本人に見えるようになります。</p></div>`}
+  return `<div class="smc"><div class="gh"><div><span class="smn">秘密ミッション${"①②③④⑤"[i]}</span><strong>？？？</strong></div><span class="pill">ヒント</span></div>
+    <p class="lead" style="margin:4px 0 6px">${m.h}</p>${form||(canDay?`<div class="row" style="justify-content:flex-end"><button class="btn sm" data-a="smOpen" data-k="${m.id}">達成したので報告する</button></div>`:`<p class="hint" style="margin:0;text-align:right">${cur<WIN.from?short(WIN.from)+"から報告できます（冬休み中の日付で）":"冬休み中の日付をえらぶと報告できます"}</p>`)}</div>`}
+function smView(c){const n=SM.filter(smOk).length;
+  return win("秘密ミッション",`達成 ${n} / ${SM.length}　1つ${SMXP}EXP`,`<p class="hint" style="margin:0 0 8px">ひとりでは達成できない、ひみつのミッション。だれかに協力してもらおう。内容はヒントだけ。達成すると正体がわかります。${n===SM.length?"":`5つすべてで さらに +${SMALL} EXP！`}</p><div class="stack">${SM.map(smCard).join("")}</div>`,"smwin")}
+
 /* 学年べつの単元（現行の学習指導要領の配当にそった一般的な並び）。学年を選ばないときは上の共通の単元を使う */
 const SKILL_EN=["読む（長文）","聞く（リスニング）","書く（英作文）","話す（音読・会話）"];
 const GU={
@@ -439,10 +493,10 @@ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const sd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)*(x-m))))};
 
 /* ================= 状態 ================= */
-let S={name:"",no:"",cls:"",pin:"",syncOn:0,lastSync:0,sd:[],grade:0,mode:"easy",vow:"",wq:{},sent:{},logs:{},goals:[],tests:[]};
+let S={name:"",no:"",cls:"",pin:"",syncOn:0,lastSync:0,sd:[],grade:0,mode:"easy",vow:"",wq:{},sm:{},sent:{},logs:{},goals:[],tests:[]};
 let cur=today(), tab="rec", more=false, confirmReset=false, DC={};
 const U={subj:"ma",unit:0,method:"solve",smin:30,und:2,ex:"pu",sets:3,reps:10,act:"step",amin:20,inten:1,
- bed:"22:30",wake:"06:30",q:2,sc:0,sun:0,rd:15,memo:"",test:"grip",tval:"",gk:"sMin",gp:"all",gt:300,evx:"",vow:"",hd:1,tsv:"",pin:"",ezb:"",ezw:"",ezs:"",eza:""};
+ bed:"22:30",wake:"06:30",q:2,sc:0,sun:0,rd:15,memo:"",test:"grip",tval:"",gk:"sMin",gp:"all",gt:300,evx:"",vow:"",hd:1,tsv:"",pin:"",ezb:"",ezw:"",ezs:"",eza:"",smo:"",sms:0,smcode:"",smnm:"",smcm:""};
 const day=k=>S.logs[k]||{};
 function prune(k){const d=S.logs[k];if(!d)return;
   ["s","w","e","l"].forEach(f=>{if(d[f]&&!d[f].length)delete d[f]});
@@ -518,19 +572,20 @@ function calc(){
     const f=r.f;A.sum.sMin+=f.sMin;A.sum.mvpa+=f.mvpa;A.sum.sets+=f.sets;A.sum.bal+=f.bal;A.sum.g6+=f.g6;if(f.sl>=8)A.sum.sl8++;A.sum.read+=f.read;A.sum.days+=f.any;A.sum.q+=r.xp.quest/30;if(day(k).memo)A.sum.memo++});
   A.wins=0;A.goalXP=0;S.goals.forEach(g=>{const w=goalWins(g);A.wins+=w;A.goalXP+=w*(GPER[g.p]?GPER[g.p][3][g.lv-1]:100)});
   A.win=winCalc();A.winN=A.win.filter(w=>w.done).length;
-  A.total=A.xp.study+A.xp.body+A.xp.food+A.xp.life+A.xp.sleep+A.xp.quest+A.goalXP+A.winN*150;
+  A.total=A.xp.study+A.xp.body+A.xp.food+A.xp.life+A.xp.sleep+A.xp.quest+A.goalXP+A.winN*150;A.smN=SM.filter(smOk).length;A.total+=A.smN*SMXP+(A.smN===SM.length?SMALL:0);
   let st=0,k=today();if(!(S.logs[k]&&dayCalc(k).f.any))k=addD(k,-1);while(S.logs[k]&&dayCalc(k).f.any){st++;k=addD(k,-1)}
   let best=0,run=0,prev="";keys.forEach(x=>{if(!dayCalc(x).f.any)return;run=(prev&&addD(prev,1)===x)?run+1:1;prev=x;if(run>best)best=run});
   A.streak=st;A.bestStreak=best;A.main=toLv(A.total,lvNeed);A.area={};for(const a in AREAS)A.area[a]=toLv(A.xp[a],arNeed);
   A.subjN=SUBJ.filter(s=>A.subj[s.id]>0).length;A.musN=MUS.filter(m=>A.mus[m[0]]>0).length;
   return A;
 }
-function badgeList(c){const s=c.sum;return [
+function badgeList0(c){const s=c.sum;return [
   ["はじめの一歩","はじめて記録する",s.days>=1],["3日つづいた","3日連続で記録",c.bestStreak>=3],["1週間の習慣","7日連続で記録",c.bestStreak>=7],["冬休みマスター","冬休みの"+WDAYS+"日すべて記録",Array.from({length:WDAYS},(_,i)=>addD(WIN.from,i)).every(k=>S.logs[k]&&dayCalc(k).f.any)],
   ["学びの10時間","学習 合計10時間",s.sMin>=600],["学びの30時間","学習 合計30時間",s.sMin>=1800],["5教科バランス","5教科すべてを学習",["ja","ma","en","sc","so"].every(x=>c.subj[x]>0)],["単元マスター","どれかの単元がレベル5",Object.keys(c.unit).some(u=>!u.endsWith(":-1")&&toLv(c.unit[u].xp,subNeed).lv>=5)],
   ["動ける体","息がはずむ運動 合計8時間",s.mvpa>=480],["全身きたえた","12の部位すべてを使う",c.musN>=12],["筋トレ60セット","筋トレ 合計60セット",s.sets>=60],["オールラウンダー","体力6要素すべてレベル3",EL.every(e=>toLv(c.el[e[0]]||0,subNeed).lv>=3)],
   ["バランス食25回","バランスのよい食事を25回",s.bal>=25],["6群コンプリート","6群そろった日が7日",s.g6>=7],["ねむりの名人","8時間以上ねた日が10日",s.sl8>=10],["読書家","読書 合計3時間",s.read>=180],
   ["日記10日","ひとこと日記を10日書く",s.memo>=10],["クエストハンター","クエストを30こ達成",s.q>=30],["有言実行","目標を1回達成",c.wins>=1],["大樹に成長","レベル15になる",c.main.lv>=15]]}
+function badgeList(c){return badgeList0(c).concat(SM.map(m=>[m.n,"秘密ミッション",smOk(m),1]))}
 /* 直近n日の集計 */
 function recent(n){const ks=lastDays(n),R={ks,f:ks.map(k=>dayCalc(k).f),mus:{},musLast:{},method:{},sub:{}};
   ks.forEach(k=>{const d=day(k);(d.w||[]).forEach(e=>{const ex=EXMAP[e[0]];if(!ex)return;
@@ -548,7 +603,7 @@ async function flush(){
   try{
     if(mode==="cloud"){
       while(dirtyM.size||dirtyMain){
-        if(dirtyMain){dirtyMain=false;await cloud.doc("main").set({v:2,j:JSON.stringify({name:S.name,no:S.no,cls:S.cls,pin:S.pin,syncOn:S.syncOn,lastSync:S.lastSync,sd:S.sd,grade:S.grade,mode:S.mode,vow:S.vow,wq:S.wq,sent:S.sent,goals:S.goals,tests:S.tests})})}
+        if(dirtyMain){dirtyMain=false;await cloud.doc("main").set({v:2,j:JSON.stringify({name:S.name,no:S.no,cls:S.cls,pin:S.pin,syncOn:S.syncOn,lastSync:S.lastSync,sd:S.sd,grade:S.grade,mode:S.mode,vow:S.vow,wq:S.wq,sm:S.sm,sent:S.sent,goals:S.goals,tests:S.tests})})}
         const ms=[...dirtyM];dirtyM.clear();
         for(const ym of ms){const o={};for(const k in S.logs)if(k.slice(0,7)===ym)o[k]=S.logs[k];await cloud.doc("m-"+ym).set({v:2,j:JSON.stringify(o)})}
       }
@@ -583,12 +638,13 @@ function cleanDay(d){const n={};if(!d||typeof d!=="object")return n;
   if(typeof d.memo==="string"&&d.memo.trim())n.memo=d.memo.slice(0,200);
   if(d.ev&&typeof d.ev==="object"){const t=Array.isArray(d.ev.t)?[...new Set(d.ev.t.filter(i=>i>=0&&i<EVT.length))]:[],x=typeof d.ev.x==="string"?d.ev.x.slice(0,200):"";if(t.length||x)n.ev={t,x}}
   return n}
-function cleanMain(o){const r={name:"",no:"",cls:"",pin:"",syncOn:0,lastSync:0,sd:[],grade:0,mode:"easy",vow:"",wq:{},sent:{},goals:[],tests:[]};if(!o||typeof o!=="object")return r;
+function cleanMain(o){const r={name:"",no:"",cls:"",pin:"",syncOn:0,lastSync:0,sd:[],grade:0,mode:"easy",vow:"",wq:{},sm:{},sent:{},goals:[],tests:[]};if(!o||typeof o!=="object")return r;
   if(+o.grade>=1&&+o.grade<=3)r.grade=Math.round(+o.grade);if(o.mode==="full")r.mode="full";
   if(typeof o.cls==="string")r.cls=o.cls.replace(/[^0-9A-Za-z]/g,"").slice(0,2);if(typeof o.pin==="string"&&/^\d{4}$/.test(o.pin))r.pin=o.pin;
   if(o.syncOn)r.syncOn=1;if(+o.lastSync>0)r.lastSync=+o.lastSync;if(Array.isArray(o.sd))r.sd=o.sd.filter(k=>k==="*"||DRE.test(k)).slice(0,400);
   if(typeof o.no==="string")r.no=o.no.replace(/[^0-9]/g,"").slice(0,3);if(typeof o.vow==="string")r.vow=o.vow.slice(0,200);
   if(o.wq&&typeof o.wq==="object")WQ.forEach(q=>{if(q.m&&o.wq[q.id])r.wq[q.id]=1});
+  if(o.sm&&typeof o.sm==="object")SM.forEach(m=>{const x=o.sm[m.id];if(x&&typeof x==="object"&&DRE.test(x.d||"")&&SMW[x.w])r.sm[m.id]={d:x.d,w:x.w,nm:typeof x.nm==="string"?x.nm.slice(0,12):"",cm:typeof x.cm==="string"?x.cm.slice(0,80):""}});
   if(o.sent&&typeof o.sent==="object")for(const k in o.sent)if(DRE.test(k))r.sent[k]=1;
   if(typeof o.name==="string")r.name=o.name.slice(0,12);
   if(Array.isArray(o.goals))r.goals=o.goals.filter(g=>g&&GKIND[g.k]&&g.t>0&&DRE.test(g.c||"")&&(GPER[g.p]?g.lv>=1&&g.lv<=3:(g.p==="week"||g.p==="month"))).slice(0,6).map(g=>GPER[g.p]?{k:g.k,t:Math.round(+g.t),p:g.p,lv:+g.lv,c:g.c}:{k:g.k,t:+g.t,p:g.p,c:g.c});
@@ -639,7 +695,7 @@ function summaryOf(c){const ks=Object.keys(S.logs).filter(k=>k>=WIN.from&&k<=WIN
   const head=["学年","組","番号","名前","レベル","称号","合計EXP","冬休みに記録した日","連続記録(日)","学習合計(分)","国語","数学","英語","理科","社会","息がはずむ運動(分)","筋トレ(セット)","8時間以上ねた日","バランス食(回)","読書(分)","冬休みクエスト達成数"].concat(WQ.map(q=>q.n),["目標(達成/立てた)","新年の目標","バッジ数","記録のしかた"]);
   const val=["中"+S.grade,S.cls,S.no,S.name,c.main.lv,TITLES.filter(t=>c.main.lv>=t[0]).pop()[1],c.total,sum(f=>f.any),c.streak,sum(f=>f.sMin)].concat(["ja","ma","en","sc","so"].map(x=>sum(f=>f.sub[x]||0)),
     [sum(f=>f.mvpa),sum(f=>f.sets),sum(f=>f.sl>=8?1:0),sum(f=>f.bal),sum(f=>f.read),c.winN],c.win.map(w=>w.done?"○":""),[S.goals.filter(g=>goalWins(g)>0).length+"/"+S.goals.length,S.vow||"",badgeList(c).filter(b=>b[2]).length,S.mode==="full"?"くわしく":"かんたん",badgeList(c).filter(b=>b[2]).map(b=>b[0]).join(" / ")]);
-  head.push("手に入れたバッジ");
+  head.push("手に入れたバッジ","秘密ミッション達成数");val.push(SM.filter(smOk).length);
   return {head,val}}
 function backupJson(){return JSON.stringify({v:2,name:S.name,no:S.no,cls:S.cls,grade:S.grade,mode:S.mode,vow:S.vow,wq:S.wq,goals:S.goals,tests:S.tests,logs:S.logs})}
 function queueSync(ms){if(!syncReady())return;clearTimeout(syncT);syncT=setTimeout(doSync,ms||4000)}
@@ -865,7 +921,9 @@ function tsvAll(c){const id=[S.grade?"中"+S.grade:"",S.cls,S.no,S.name],IDH=["�
   L.push(["【新年の目標】"]);L.push(IDH.concat(["新年の目標"]));L.push(id.concat([S.vow||"（未記入）"]));L.push([]);
   L.push(["【体力測定】"]);L.push(IDH.concat(["日付","種目","記録","単位"]));
   if(!S.tests.length)L.push(id.concat(["（記録なし）"]));
-  S.tests.forEach(x=>{const tt=TMAP[x[1]];L.push(id.concat([x[0].replace(/-/g,"/"),tt[1],x[2],tt[2]]))});
+  S.tests.forEach(x=>{const tt=TMAP[x[1]];L.push(id.concat([x[0].replace(/-/g,"/"),tt[1],x[2],tt[2]]))});L.push([]);
+  L.push(["【秘密ミッション】"]);L.push(IDH.concat(["ミッション","内容","達成した日","協力者","協力者の名前","ひとこと"]));
+  SM.forEach(m=>{const r=S.sm[m.id];L.push(id.concat(r?[m.n,m.d,r.d.replace(/-/g,"/"),SMW[r.w],r.nm||"",r.cm||""]:[m.n,"（未達成）","","","",""]))});
   return L.map(r=>r.map(tcell).join("\t")).join("\n")}
 function copyKeys(mode){const t=today(),all=Object.keys(S.logs).filter(k=>dayCalc(k).f.any).sort();
   return mode==="day"?(dayCalc(cur).f.any?[cur]:[]):mode==="win"?all.filter(k=>k>=WIN.from&&k<=WIN.to):all}
@@ -904,7 +962,7 @@ function viewWinter(c){
   const vow=`<textarea id="u-vow" data-u="vow" maxlength="200" aria-label="新年の目標" placeholder="例：英語の単語を毎日10こ覚える。部活では県大会に出る">${esc(U.vow)}</textarea><div class="row"><button class="btn go" data-a="saveVow">${S.vow?"目標を直す":"目標を書く"}</button></div>`;
   return syncCard()+win("冬休みカレンダー",short(WIN.from)+"〜"+short(WIN.to),`<p class="lead">${head}</p>${bar(n/WDAYS*100)}<div style="height:10px"></div>${cal}`)
    +`<div class="g2"><div class="stack">${morning()}${win(label(cur)+"の出来事","あったこと・感じたことを残す",evF,"k-life")}${copyCard()}${win("新年の目標","冬休みクエストの1つ",vow)}</div>
-   <div class="stack">${win("冬休みクエスト",before?`${short(WIN.from)}から数えます（いまは練習期間）`:`達成 ${c.winN} / ${WQ.length}　1つ150EXP`,(before?`<p class="hint" style="margin-bottom:6px">練習期間の記録は、レベルときょうのクエストにはたまりますが、冬休みクエストには入りません。どんなクエストがあるか、いまのうちに見ておこう。</p>`:"")+mis)}</div></div>`
+   <div class="stack">${win("冬休みクエスト",before?`${short(WIN.from)}から数えます（いまは練習期間）`:`達成 ${c.winN} / ${WQ.length}　1つ150EXP`,(before?`<p class="hint" style="margin-bottom:6px">練習期間の記録は、レベルときょうのクエストにはたまりますが、冬休みクエストには入りません。どんなクエストがあるか、いまのうちに見ておこう。</p>`:"")+mis)}${smView(c)}</div></div>`
    +win("出来事のふりかえり","新しい順",tl?`<div class="tw"><table><tbody>${tl}</tbody></table></div>`:`<p class="hint">出来事を記録すると、冬休みの思い出がここに並びます。</p>`)}
 
 /* ================= 画面 ================= */
@@ -1066,7 +1124,7 @@ function viewGoal(c){
     <div class="row" style="margin-top:12px;border-top:2px dotted var(--sub);padding-top:12px"><button class="btn" data-a="goalSet" ${full?"disabled":""}>おすすめの3つをまとめて立てる</button><span class="hint">冬休み全体・ふつう：学習時間、息がはずむ運動、8時間以上ねた日</span></div>`;
   const rules=tips(["学習：1分2EXP×学び方の倍率（1日180分ぶんまで）","運動：筋トレ1セット8EXP、有酸素などは1分1.5〜2.5EXP（1日300EXPまで）","食事：食品群1つ4EXP、バランスのよい食事＋8、水分1杯2EXP、6群そろうと＋14","睡眠：8〜10時間で50EXP、画面オフ＋10、朝の光＋5、いつもの時刻でねると＋10","生活：チェック1つ8EXP、読書1分1EXP、日記10EXP、気分の記録5EXP","きょうのクエスト：1つ30EXP","目標の達成：冬休み全体 100・150・200EXP、年内 60・90・120EXP、年明け 80・120・160EXP（やさしい・ふつう・チャレンジ）","冬休みクエスト：1つ150EXP"]);
   return `<div class="g2">${win("いまの目標",`${S.goals.length} / 6`,list)}${win("目標を立てる","3ステップ",make)}</div>`
-   +win("バッジ","手に入れると、樹に赤い実がなる",`<div class="badges">${badgeList(c).map(b=>`<div class="bd ${b[2]?"on":""}"><b>${b[2]?b[0]:"？？？"}</b><span>${b[1]}</span></div>`).join("")}</div>`)
+   +win("バッジ","手に入れると、樹に赤い実がなる",`<div class="badges">${badgeList(c).map(b=>`<div class="bd ${b[2]?"on":""} ${b[3]?"secret":""}"><b>${b[2]?b[0]:"？？？"}</b><span>${b[3]&&!b[2]?"秘密ミッション（冬休みタブ）":b[1]}</span></div>`).join("")}</div>`)
    +`<div class="g2">${win("7日間のまとめ","先生や家の人に見せるとき用",`<pre style="white-space:pre-wrap;font:inherit;font-size:13px;margin:0 0 10px">${esc(summaryText(c))}</pre><div class="row"><button class="btn" data-a="copy">まとめをコピーする</button><span class="hint" id="copied"></span></div>`)}
    ${win("EXPのルール","",rules+`<div class="row" style="margin-top:14px">${confirmReset?`<span>すべての記録が消えます。もとに戻せません。</span><button class="btn red" data-a="resetYes">本当に消す</button><button class="btn" data-a="resetNo">やめる</button>`:`<button class="btn sm red" data-a="reset">記録をすべて消して最初から</button>`}</div>`)}</div>`}
 
@@ -1229,10 +1287,24 @@ view.addEventListener("click",async e=>{
   else if(a==="evt"){const i=+b.dataset.i;act(k,d=>{d.ev=d.ev||{t:[],x:""};const j=d.ev.t.indexOf(i);j<0?d.ev.t.push(i):d.ev.t.splice(j,1)},"出来事を記録した。")}
   else if(a==="saveEv"){const t=String(U.evx||"").trim().slice(0,200);act(k,d=>{d.ev=d.ev||{t:[],x:""};d.ev.x=t},"出来事を記録した。")}
   else if(a==="wq"){const id=b.dataset.k;act(null,()=>{if(S.wq[id])delete S.wq[id];else S.wq[id]=1})}
+  else if(a==="smOpen"){U.smo=b.dataset.k;U.sms=1;U.smcode=U.smnm=U.smcm="";renderAll()}
+  else if(a==="smNext"){U.sms=2;renderAll();const f=document.querySelector(".smf.helper");if(f)f.scrollIntoView({block:"center"})}
+  else if(a==="smClose"){U.smo="";U.sms=0;U.smcode=U.smnm=U.smcm="";renderAll()}
+  else if(a==="smDo"){const m=SMMAP[U.smo];if(!m)return;
+    if(!(cur>=WIN.from&&cur<=WIN.to&&cur<=today()))return say("冬休み中（"+short(WIN.from)+"〜"+short(WIN.to)+"）の日付で報告してください");
+    let rec={d:cur,w:m.w,nm:"",cm:""};
+    if(m.w==="t"){if(Date.now()<smWait)return say("少し待ってから、もう一度入れてください");
+      if(!SMKEY.includes(smHash(U.smcode))){smFail++;if(smFail>=3){smWait=Date.now()+30000;smFail=0}return say("合言葉がちがいます")}smFail=0;rec.nm="先生"}
+    else{const nm=String(U.smnm||"").trim().slice(0,12),cm=String(U.smcm||"").trim().slice(0,80);
+      if(!nm)return say((m.w==="p"?"保護者の方":"友だち")+"の名前を入れてください");
+      if((m.id==="thanks"||m.w==="f")&&!cm)return say(m.id==="thanks"?"お返事のひとことを入れてください":"教え合ったことを入れてください");rec.nm=nm;rec.cm=cm}
+    U.smo="";U.sms=0;U.smcode=U.smnm=U.smcm="";const all=SM.filter(smOk).length===SM.length-1;
+    act(null,()=>{S.sm[m.id]=rec});say("秘密ミッション達成！\n正体は「"+m.n+"」だった！ +"+SMXP+" EXP",true);if(all)say("秘密ミッションをすべて達成！\nさらに +"+SMALL+" EXP",true)}
+  else if(a==="smUndo"){const id=b.dataset.k;if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="本当に取り消す";return}act(null,()=>{delete S.sm[id]})}
   else if(a==="saveVow"){const t=String(U.vow||"").trim().slice(0,200);act(null,()=>{S.vow=t});if(t)say("新年の目標を書いた！")}
   else if(a==="reset"){confirmReset=true;renderAll()}
   else if(a==="resetNo"){confirmReset=false;renderAll()}
-  else if(a==="resetYes"){if(!loaded)return;Object.keys(S.logs).forEach(x=>dirtyM.add(x.slice(0,7)));S={name:S.name,no:S.no,cls:S.cls,pin:S.pin,syncOn:S.syncOn,lastSync:S.lastSync,sd:["*"],grade:S.grade,mode:S.mode,vow:"",wq:{},sent:{},logs:{},goals:[],tests:[]};DC={};confirmReset=false;cur=today();syncU();touch();renderAll();say("最初からはじめます")}
+  else if(a==="resetYes"){if(!loaded)return;Object.keys(S.logs).forEach(x=>dirtyM.add(x.slice(0,7)));S={name:S.name,no:S.no,cls:S.cls,pin:S.pin,syncOn:S.syncOn,lastSync:S.lastSync,sd:["*"],grade:S.grade,mode:S.mode,vow:"",wq:{},sm:{},sent:{},logs:{},goals:[],tests:[]};DC={};confirmReset=false;cur=today();syncU();touch();renderAll();say("最初からはじめます")}
 });
 (function(){const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h))tab=h})();
 renderAll();
